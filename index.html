@@ -5,9 +5,9 @@
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-title" content="NEXORA">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png">
 <meta name="theme-color" content="#080B14">
@@ -545,8 +545,8 @@ async function weather(){
   }catch(e){miss('wx')}
 }
 async function rates(){
-  try{const r=(await get('https://open.er-api.com/v6/latest/TWD')).rates;
-    keep('fx',[['美元','USD'],['日圓','JPY'],['歐元','EUR'],['人民幣','CNY'],['韓元','KRW']].map(([n,k])=>'1 '+n+' ≈ '+(1/r[k]).toFixed(k==='JPY'||k==='KRW'?4:2)+' 台幣').join('\n')+'\n讀取 '+stamp());
+  try{const j=await get('https://open.er-api.com/v6/latest/TWD'),r=j.rates;
+    keep('fx',[['美元','USD'],['日圓','JPY'],['歐元','EUR'],['人民幣','CNY'],['韓元','KRW']].map(([n,k])=>'1 '+n+' ≈ '+(1/r[k]).toFixed(k==='JPY'||k==='KRW'?4:2)+' 台幣').join('\n')+'\n資料更新 '+new Date(j.time_last_update_unix*1000).toLocaleString('zh-TW')+'\n讀取 '+stamp());
   }catch(e){miss('fx')}
 }
 const opt=(text,value)=>{const o=el('option',text);o.value=value;return o};
@@ -716,7 +716,7 @@ new MutationObserver(wxIcon).observe($('wx'),{childList:true,characterData:true,
 document.querySelectorAll('.menu div button').forEach(b=>{const t=b.textContent.replace(/^[^\u4e00-\u9fffA-Z]+/,''),k=/天氣/.test(t)?'cloud':/交通|生活/.test(t)?'nav':/行事|作業/.test(t)?'cal':/鐘|錶|時區/.test(t)?'clock':/計算|換算/.test(t)?'calc':/QR/.test(t)?'qr':/健康|經期|習慣/.test(t)?'heart':/密碼/.test(t)?'lock':/運動|騎乘/.test(t)?'run':'doc';b.textContent=t;const sp=el('span');sp.innerHTML=ic(k);b.prepend(sp)});
 document.querySelectorAll('.links a').forEach(a=>a.textContent=a.textContent.replace(/^[^\u4e00-\u9fffA-Z]+/,''));
 document.querySelector('.links').after($('fx'));
-$('wipe').onclick=()=>{const b=$('wipe');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次，永久清除';setTimeout(()=>{delete b.dataset.sure;b.textContent='清除全部資料'},4000);return}try{['pocket-v1','cams','camdate','budget','hide','order','area','theme','range','backed','city','live-wx','live-fx','nx-bar'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+$('wipe').onclick=()=>{const b=$('wipe');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次，永久清除';setTimeout(()=>{delete b.dataset.sure;b.textContent='清除全部資料'},4000);return}try{['pocket-v1','cams','camdate','budget','hide','order','area','theme','range','backed','city','live-wx','live-fx','nx-bar','nx-fav','nx-rec'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 const bell=el('button','通知');bell.id='bell';bell.type='button';bell.onclick=()=>$('today').scrollIntoView({behavior:'smooth'});$('gear').textContent='設定';$('gear').after(bell);bell.style.display='none';
 const summary=el('button');summary.id='summary';summary.type='button';summary.onclick=()=>$('today').scrollIntoView({behavior:'smooth'});$('main4').after(summary);
 function drawSummary(){const d=day(),n=data.t.filter(x=>!x.done&&x.due&&x.due<=d).length+data.e.filter(x=>x.date===d).length+data.h.filter(x=>!x.days.includes(d)).length;summary.replaceChildren('今日摘要　›',el('small',n?'還有 '+n+' 件事，繼續加油！':'今天的事都完成了'))}
@@ -808,7 +808,7 @@ const seen={},orig=new Map();document.querySelectorAll('#tools button').forEach(
 window.go=(tab,name)=>{document.querySelector('nav [data-v='+tab+']').click();[...document.getElementById(tab).querySelectorAll('.menu div button')].find(b=>(orig.get(b)||b.textContent).includes(name)).click()};
 function walk(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('script,style,li,.bub,textarea,#wx,#nxw'))continue;const v=tr(n.data);if(v!==n.data)n.data=v}
  document.querySelectorAll('[placeholder]').forEach(e=>{const v=tr(e.placeholder);if(v!==e.placeholder)e.placeholder=v})}
-if(lang!=='zh'){document.documentElement.lang=lang;walk();new MutationObserver(walk).observe(document.body,{childList:true,subtree:true,characterData:true})}
+if(lang!=='zh'){document.documentElement.lang=lang;walk();let q=0;new MutationObserver(()=>{q||=requestAnimationFrame(()=>{q=0;walk()})}).observe(document.body,{childList:true,subtree:true,characterData:true})}
 // 天氣卡
 const L=(a,b,c)=>lang==='en'?b:lang==='ja'?c:a;
 const cloud='<path class="bob" d="M18 44a9 9 0 011-18 13 13 0 0124 3 8 8 0 01-1 15z" fill="#cbd5e1"/>';
@@ -903,7 +903,7 @@ const keys=mk('div');keys.id='keys';g('fc').after(keys);
 // 大眾運輸（資料：交通部 TDX）
 const tp=mk('div','<div class="row"><h1>大眾運輸</h1><button id="tx" aria-label="關閉" style="flex:0 0 52px">✕</button></div><div class="row" id="tabs"></div><div id="tf"></div><p id="tm" role="status"></p><ul id="tl"></ul><details><summary>TDX 金鑰（選填，查詢次數較多）</summary><input id="k1" placeholder="Client Id"><input id="k2" type="password" placeholder="Client Secret"><button id="ks">儲存在這支手機</button></details><small>資料來源：交通部 TDX 運輸資料流通服務</small>',document.body);tp.id='tp';tp.hidden=true;
 const get_=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};g('k1').value=get_('nx-k1');g('k2').value=get_('nx-k2');
-let token='',exp=0;g('ks').onclick=()=>{localStorage.setItem('nx-k1',g('k1').value.trim());localStorage.setItem('nx-k2',g('k2').value.trim());token='';g('tm').textContent='已儲存'};
+let token='',exp=0;g('ks').onclick=()=>{localStorage.setItem('nx-k1',g('k1').value.trim());localStorage.setItem('nx-k2',g('k2').value.trim());token='';document.querySelector('#tabs .on').click();g('tm').textContent='已儲存金鑰'};
 async function api(path){const h={},id=get_('nx-k1'),sec=get_('nx-k2');
  if(id&&sec){if(Date.now()>exp||!token){const r=await fetch('https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token',{method:'POST',body:new URLSearchParams({grant_type:'client_credentials',client_id:id,client_secret:sec})});if(!r.ok)throw Error('金鑰無效');const j=await r.json();token=j.access_token;exp=Date.now()+(j.expires_in-60)*1000}h.authorization='Bearer '+token}
  const r=await fetch('https://tdx.transportdata.tw/api/basic/'+path+(path.includes('?')?'&':'?')+'%24format=JSON',{headers:h});
@@ -913,18 +913,22 @@ const run=async f=>{g('tl').replaceChildren();g('tm').textContent='查詢中…'
 const eta=s=>s==null?'未發車':s<60?'進站中':Math.floor(s/60)+' 分';
 const sel=(el,list)=>list.forEach(([v,t])=>el.add(new Option(t,v)));
 const CITY={臺北:'Taipei',新北:'NewTaipei',桃園:'Taoyuan',臺中:'Taichung',臺南:'Tainan',高雄:'Kaohsiung',基隆:'Keelung',新竹市:'Hsinchu',新竹縣:'HsinchuCounty',苗栗:'MiaoliCounty',彰化:'ChanghuaCounty',南投:'NantouCounty',雲林:'YunlinCounty',嘉義市:'Chiayi',嘉義縣:'ChiayiCounty',屏東:'PingtungCounty',宜蘭:'YilanCounty',花蓮:'HualienCounty',臺東:'TaitungCounty',金門:'KinmenCounty',澎湖:'PenghuCounty',連江:'LienchiangCounty'};
-function bus(){g('tf').innerHTML='<div class="row"><select id="c"></select><input id="no" placeholder="公車路線，如 307"></div><button id="q">查到站時間</button>';
+function bus(){g('tf').innerHTML='<div class="row"><select id="c"></select><input id="no" placeholder="公車路線，如 307"></div><button id="tq">查到站時間</button>';
  sel(g('c'),Object.entries(CITY).map(([n,v])=>[v,n]));const here=get_('nx-city').replace('台','臺');const hit=Object.keys(CITY).find(n=>here.startsWith(n));if(hit)g('c').value=CITY[hit];
- g('q').onclick=()=>run(async()=>{const no=g('no').value.trim();if(!no)throw Error('請輸入路線');const d=await api('v2/Bus/EstimatedTimeOfArrival/City/'+g('c').value+'/'+encodeURIComponent(no));
+ g('tq').onclick=()=>run(async()=>{const no=g('no').value.trim();if(!no)throw Error('請輸入路線');const d=await api('v2/Bus/EstimatedTimeOfArrival/City/'+g('c').value+'/'+encodeURIComponent(no));
   rows(d.filter(x=>x.RouteName.Zh_tw===no).sort((a,b)=>a.Direction-b.Direction||(a.StopSequence||0)-(b.StopSequence||0)).map(x=>[(x.Direction?'返 ':'去 ')+x.StopName.Zh_tw,x.StopStatus>1?['交管不停','末班已過','今日停駛'][x.StopStatus-2]||'—':eta(x.EstimateTime)]))})}
-async function rail(hs){g('tf').innerHTML='<div class="row"><select id="o" aria-label="起站"></select><select id="d" aria-label="迄站"></select></div><button id="q">查今天班次</button>';const o=g('o'),d=g('d'),q=g('q');q.disabled=true;
- await run(async()=>{const r=await api(hs?'v2/Rail/THSR/Station':'v3/Rail/TRA/Station'),list=(r.Stations||r).map(s=>[s.StationID,s.StationName.Zh_tw]);sel(o,list);sel(d,list);d.selectedIndex=1;q.disabled=false;g('tm').textContent=''});
- q.onclick=()=>run(async()=>{const day=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'}),now=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei'}).slice(0,5);
+async function rail(hs){g('tf').innerHTML='<div class="row"><select id="o" aria-label="起站"></select><select id="d" aria-label="迄站"></select></div><button id="tq">查今天班次</button><p><a target="_blank" rel="noopener" href="'+(hs?'https://www.thsrc.com.tw/':'https://www.railway.gov.tw/')+'">開啟'+(hs?'高鐵':'台鐵')+'官網（外部）</a></p>';
+ const o=g('o'),d=g('d'),q=g('tq'),key='nx-st-'+(hs?'h':'t');let ready=false;
+ const load=()=>run(async()=>{let list=JSON.parse(get_(key)||'null');if(!list){const r=await api(hs?'v2/Rail/THSR/Station':'v3/Rail/TRA/Station');list=(r.Stations||r).map(s=>[s.StationID,s.StationName.Zh_tw]);try{localStorage.setItem(key,JSON.stringify(list))}catch(e){}}
+  o.length=d.length=0;sel(o,list);sel(d,list);d.selectedIndex=1;ready=true;q.textContent='查今天班次';g('tm').textContent=''});
+ q.onclick=async()=>{if(!ready){await load();if(!ready)q.textContent='重新載入車站';return}
+  run(async()=>{if(o.value===d.value)throw Error('起站和迄站不能相同');const day=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'}),now=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei'}).slice(0,5);
   const r=await api(hs?'v2/Rail/THSR/DailyTimetable/OD/'+o.value+'/to/'+d.value+'/'+day:'v3/Rail/TRA/DailyTrainTimetable/OD/'+o.value+'/to/'+d.value+'/'+day);
   const a=hs?r.map(t=>[t.OriginStopTime.DepartureTime,t.DestinationStopTime.ArrivalTime,t.DailyTrainInfo.TrainNo]):r.TrainTimetables.map(t=>[t.StopTimes[0].DepartureTime,t.StopTimes.at(-1).ArrivalTime,t.TrainInfo.TrainTypeName.Zh_tw+' '+t.TrainInfo.TrainNo]);
-  rows(a.filter(x=>x[0]>=now).sort().map(x=>[x[2],x[0]+' → '+x[1]]))})}
-function metro(){g('tf').innerHTML='<div class="row"><select id="c"></select><input id="no" placeholder="站名，如 板橋"></div><button id="q">查即時到站</button>';sel(g('c'),[['TRTC','台北捷運'],['TYMC','桃園捷運'],['TMRT','台中捷運'],['KRTC','高雄捷運']]);
- g('q').onclick=()=>run(async()=>{const n=g('no').value.trim().replace(/站$/,''),d=await api('v2/Rail/Metro/LiveBoard/'+g('c').value);rows(d.filter(x=>x.StationName.Zh_tw.includes(n)).map(x=>[x.StationName.Zh_tw+'｜'+(x.TripHeadSign||x.DestinationStationName?.Zh_tw||''),x.EstimateTime!=null?(x.EstimateTime?x.EstimateTime+' 分':'進站中'):'—']))})}
+  rows(a.filter(x=>x[0]>=now).sort().map(x=>[x[2],x[0]+' → '+x[1]]));if(a.length&&!g('tl').children.length)g('tm').textContent='今天的班次都開走了'})};
+ await load();if(!ready)q.textContent='重新載入車站'}
+function metro(){g('tf').innerHTML='<div class="row"><select id="c"></select><input id="no" placeholder="站名，如 板橋"></div><button id="tq">查即時到站</button>';sel(g('c'),[['TRTC','台北捷運'],['TYMC','桃園捷運'],['TMRT','台中捷運'],['KRTC','高雄捷運']]);
+ g('tq').onclick=()=>run(async()=>{const n=g('no').value.trim().replace(/站$/,''),d=await api('v2/Rail/Metro/LiveBoard/'+g('c').value);rows(d.filter(x=>x.StationName.Zh_tw.includes(n)).map(x=>[x.StationName.Zh_tw+'｜'+(x.TripHeadSign||x.DestinationStationName?.Zh_tw||''),x.EstimateTime!=null?(x.EstimateTime?x.EstimateTime+' 分':'進站中'):'—']))})}
 [['公車',bus],['捷運',metro],['台鐵',()=>rail(false)],['高鐵',()=>rail(true)]].forEach(([n,f],i)=>{const b=mk('button',n,g('tabs'));b.onclick=()=>{[...g('tabs').children].forEach(x=>x.classList.toggle('on',x===b));g('tl').replaceChildren();g('tm').textContent='';f()};if(!i)b.className='on'});
 const bt=mk('button','🚌 公車・捷運・火車');bt.id='bt';g('greet').after(bt);bt.onclick=()=>{tp.hidden=false;bus()};g('tx').onclick=()=>tp.hidden=true;
 })();
@@ -933,16 +937,15 @@ const bt=mk('button','🚌 公車・捷運・火車');bt.id='bt';g('greet').afte
 #sv{order:5;width:100%;margin:0 0 8px;min-height:52px;border-radius:18px}
 #sp{position:fixed;inset:0;z-index:8000;overflow:auto;background:#080b14;color:#f8fafc;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px}#sp[hidden]{display:none}
 #sp .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}#sp a,#sp .g>button{display:flex;align-items:center;justify-content:center;min-height:52px;margin:0;border-radius:18px;background:#192235;color:#f8fafc;text-decoration:none}
-#sp .sos{background:#ef4444;color:#fff;font-weight:700}#sp ul{padding:0}#sp li{list-style:none;padding:10px 0;border-bottom:1px solid #8b5cf633}#bar{background:#fff;border-radius:12px;width:100%}#bar:empty{display:none}
+#sp .sos{background:#ef4444;color:#fff;font-weight:700}#sp ul{padding:0}#sp li{list-style:none;padding:10px 0;border-bottom:1px solid #8b5cf633}#bcs{background:#fff;border-radius:12px;width:100%}#bcs:empty{display:none}
 </style>
 <script>
 (()=>{const g=id=>document.getElementById(id),p=document.createElement('div');p.id='sp';p.hidden=true;
-p.innerHTML='<div class="g"><h1>生活服務</h1><button id="sx">✕ 關閉</button></div><h2>緊急求助</h2><div class="g"><a class="sos" href="tel:110">110 報案</a><a class="sos" href="tel:119">119 救護消防</a></div><div class="g" style="grid-template-columns:1fr;margin-top:8px"><button id="share">分享我的位置</button></div><h2>YouBike</h2><div class="g" style="grid-template-columns:1fr"><button id="yb">找附近站點</button></div><p id="sm" role="status"></p><ul id="yl"></ul><h2>附近</h2><div class="g" id="near"></div><h2>警報與公告</h2><div class="g"><a href="https://www.cwa.gov.tw/V8/C/" target="_blank" rel="noopener">颱風・地震（氣象署）</a><a href="https://www.dgpa.gov.tw/typh/daily/nds.html" target="_blank" rel="noopener">停班停課</a></div><h2>發票載具</h2><input id="bc" maxlength="8" placeholder="手機條碼，例如 /ABC1234" autocapitalize="characters"><div class="g"><button id="bs">顯示條碼</button><a href="https://invoice.etax.nat.gov.tw/" target="_blank" rel="noopener">發票對獎</a></div><svg id="bar"></svg>';
+p.innerHTML='<div class="g"><h1>生活服務</h1><button id="sx">✕ 關閉</button></div><h2>YouBike</h2><div class="g" style="grid-template-columns:1fr"><button id="yb">找附近站點</button></div><p id="sm" role="status"></p><ul id="yl"></ul><h2>附近</h2><div class="g" id="near"></div><h2>警報與公告</h2><div class="g"><a href="https://www.cwa.gov.tw/V8/C/" target="_blank" rel="noopener">颱風・地震（氣象署）</a><a href="https://www.dgpa.gov.tw/typh/daily/nds.html" target="_blank" rel="noopener">停班停課</a></div><h2>發票載具</h2><input id="bc" maxlength="8" placeholder="手機條碼，例如 /ABC1234" autocapitalize="characters"><div class="g"><button id="bs">顯示條碼</button><a href="https://invoice.etax.nat.gov.tw/" target="_blank" rel="noopener">發票對獎</a></div><svg id="bcs"></svg>';
 document.body.append(p);
 const here=()=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(q=>ok([q.coords.latitude,q.coords.longitude]),()=>no(Error('請允許位置權限')),{timeout:15000,maximumAge:60000}));
 const say=t=>g('sm').textContent=t;
 [['停車場','停車場'],['加油站','加油站'],['醫院','醫院'],['便利商店','便利商店'],['公共廁所','公廁'],['藥局','藥局']].forEach(([n,q])=>{const a=document.createElement('a');a.textContent=n;a.target='_blank';a.rel='noopener';a.href='https://www.google.com/maps/search/'+encodeURIComponent('附近'+q);g('near').append(a)});
-g('share').onclick=async()=>{try{const [a,o]=await here(),url='https://maps.google.com/?q='+a+','+o;if(navigator.share)await navigator.share({title:'我的位置',text:'我現在在這裡：',url});else{await navigator.clipboard.writeText(url);say('位置連結已複製');alert('位置連結已複製')}}catch(e){if(e.name!=='AbortError')alert(e.message)}};
 const get_=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 const api=async path=>{const r=await fetch('https://tdx.transportdata.tw/api/basic/v2/Bike/'+path+'?%24format=JSON');if(!r.ok)throw Error(r.status===429?'今天查詢次數已達上限':'查詢失敗（'+r.status+'）');return r.json()};
 const CITY={臺北:'Taipei',新北:'NewTaipei',桃園:'Taoyuan',臺中:'Taichung',臺南:'Tainan',高雄:'Kaohsiung',新竹市:'Hsinchu',新竹縣:'HsinchuCounty',苗栗:'MiaoliCounty',嘉義市:'Chiayi',嘉義縣:'ChiayiCounty',屏東:'PingtungCounty'};
@@ -951,14 +954,176 @@ g('yb').onclick=async()=>{g('yl').replaceChildren();say('查詢中…');try{cons
  const [st,av]=await Promise.all([api('Station/City/'+CITY[k]),api('Availability/City/'+CITY[k])]),m=new Map(av.map(x=>[x.StationUID,x]));
  const near=st.map(s=>{const q=s.StationPosition;return {s,d:Math.hypot((q.PositionLat-a)*111000,(q.PositionLon-o)*101000)}}).sort((x,y)=>x.d-y.d).slice(0,5);
  g('yl').replaceChildren(...near.map(({s,d})=>{const v=m.get(s.StationUID),li=document.createElement('li');li.textContent=s.StationName.Zh_tw.replace(/^YouBike[\d.]*_/,'')+'｜約 '+Math.round(d)+' 公尺｜可借 '+(v?.AvailableRentBikes??'—')+'・可還 '+(v?.AvailableReturnBikes??'—');return li}));say('更新 '+new Date().toLocaleTimeString('zh-TW'))}catch(e){say(e.message==='Failed to fetch'?'連線失敗':e.message)}};
-function bar(){const v=g('bc').value.trim().toUpperCase();g('bar').replaceChildren();if(!v)return;
+function bar(){const v=g('bc').value.trim().toUpperCase();g('bcs').replaceChildren();if(!v)return;
  if(!/^\/[0-9A-Z.+-]{7}$/.test(v))return alert('手機條碼是「/」開頭加 7 碼');
  try{localStorage.setItem('nx-bar',v)}catch(e){}
- const draw=()=>JsBarcode('#bar',v,{format:'CODE39',width:2,height:90,margin:16});
+ const draw=()=>JsBarcode('#bcs',v,{format:'CODE39',width:2,height:90,margin:16});
  if(window.JsBarcode)return draw();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js';s.onload=draw;s.onerror=()=>alert('條碼載入失敗，請檢查網路');document.head.append(s)}
 g('bs').onclick=bar;
-const b=document.createElement('button');b.id='sv';b.textContent='🧰 生活服務・緊急求助';g('greet').after(b);
+const b=document.createElement('button');b.id='sv';b.textContent='🧰 生活服務';g('greet').after(b);
 b.onclick=()=>{p.hidden=false;g('bc').value=get_('nx-bar');bar()};g('sx').onclick=()=>p.hidden=true;
+})();
+</script>
+<style>
+.th{border-left:4px solid var(--c);background:#111827;color:#f8fafc;border-radius:18px;padding:14px;margin:8px 0}.th b{font-size:1.3rem}.th p{margin:4px 0 8px;color:#94a3b8;font-size:.9rem}.th button{margin:0 8px 0 0;min-height:44px}
+#hb{order:2;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#hb button{margin:0;min-height:52px;border-radius:18px}#hb .red{background:#ef4444;color:#fff;border:0}
+.ov{position:fixed;inset:0;z-index:8500;overflow:auto;background:#080b14;color:#f8fafc;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px}.ov[hidden]{display:none}
+.ov>*{max-width:640px;margin-inline:auto}.ov button,.ov a.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin:8px auto;border-radius:18px}.ov a.big{background:#192235;color:#f8fafc}.ov input{width:100%}#em button.red{background:#ef4444;color:#fff;border:0;font-size:1.2rem}
+</style>
+<script>
+(()=>{const g=id=>document.getElementById(id),mk=(t,x,p)=>{const e=document.createElement(t);if(x)e.textContent=x;if(p)p.append(e);return e};
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const D='單字卡:點卡片翻面背單字|作業:記下作業與期限|圖片:在手機上壓縮、轉換圖片格式|天氣:查天氣與參考匯率|交通:常用交通查詢|生活:常用生活捷徑|測速:開啟後提醒附近測速點。需保持畫面開啟，背景定位不保證運作|騎乘:記錄路線。螢幕關閉或切到背景時可能中斷|清單:收藏想記住的項目|QR:把文字或網址變成 QR Code|秒錶:計時|密碼:產生密碼或隨機抽籤|世界:查看各地時間|鬧鐘:網頁關閉或手機鎖定時可能不會響，重要行程請用手機內建鬧鐘|時區:換算不同時區|貼文:用固定範本產生草稿（非 AI）|文章:用固定規則擷取重點（非 AI）|CSV:CSV 與 JSON 互轉|裝置:查看瀏覽器提供的裝置資訊|行事曆:管理事件與倒數日。不保證推播通知|番茄:專注與休息計時，需保持網頁開啟|習慣:追蹤每日習慣|計算:按鍵輸入算式|單位:換算常用單位'.split('|').map(x=>x.split(':'));
+const COLOR={tools:'#38bdf8',money:'#22c55e',health:'#ec4899',todo:'#8b5cf6',note:'#f59e0b',backup:'#94a3b8'};
+const all=[],paint=[];
+document.querySelectorAll('section .menu h2+div>button').forEach((b,i)=>{const sec=b.closest('section'),name=b.textContent,id=sec.id+':'+name;
+ const item={id,name,open:()=>{document.querySelector('nav [data-v='+sec.id+']').click();b.click()}};all.push(item);
+ const panel=[...sec.children].find(p=>p.querySelector(':scope>h1')?.textContent===name)||(name.includes('騎乘')?g('rgo').closest('section>div'):null);
+ b.addEventListener('click',()=>{write('nx-rec',[id,...read('nx-rec').filter(x=>x!==id)].slice(0,5));paint.forEach(f=>f())});
+ if(!panel)return;const h=mk('div');h.className='th';h.style.setProperty('--c',COLOR[sec.id]||'#8b5cf6');mk('b',name,h);mk('p',(D.find(d=>name.includes(d[0]))||[,'輸入資料後，結果顯示在下方'])[1],h);
+ const f=mk('button','',h),draw=()=>f.textContent=read('nx-fav').includes(id)?'★ 已收藏':'☆ 收藏';f.type='button';f.onclick=()=>{const v=read('nx-fav');write('nx-fav',v.includes(id)?v.filter(x=>x!==id):[...v,id]);paint.forEach(x=>x())};paint.push(draw);draw();
+ const h1=panel.querySelector(':scope>h1');if(h1)h1.hidden=true;panel.prepend(h)});
+const page=id=>{const p=mk('div',0,document.body);p.id=id;p.className='ov';p.hidden=true;return p},close=p=>{const b=mk('button','‹ 返回',p);b.onclick=()=>p.hidden=true};
+for(const [id,name,sel] of [['bus','大眾運輸','#bt'],['svc','生活服務','#sv']])all.push({id,name,open:()=>document.querySelector(sel).click()});
+all.push({id:'navi',name:'導航',open:()=>document.querySelector('nav [data-v=navi]').click()});
+// 全部功能：搜尋、收藏、最近使用
+const al=page('al');close(al);mk('h1','全部功能',al);const q=mk('input',0,al);q.type='search';q.placeholder='搜尋工具';q.setAttribute('aria-label','搜尋工具');const list=mk('div',0,al);
+const btn=(x,p)=>{const b=mk('button',x.name,p);b.onclick=()=>{al.hidden=true;x.open()}};
+const render=()=>{list.replaceChildren();const k=q.value.trim().toLowerCase(),by=ids=>ids.map(i=>all.find(a=>a.id===i)).filter(Boolean);
+ for(const [t,a] of k?[['搜尋結果',all.filter(x=>x.name.toLowerCase().includes(k))]]:[['收藏',by(read('nx-fav'))],['最近使用',by(read('nx-rec'))],['所有工具',all]]){if(!a.length&&!k)continue;mk('h2',t,list);a.length?a.forEach(x=>btn(x,list)):mk('p','找不到符合的工具',list)}};
+q.oninput=render;
+// 緊急安全
+const em=page('em');close(em);mk('h1','緊急安全',em);mk('p','撥號需連按兩次，避免誤觸。',em);const msg=mk('p');msg.setAttribute('role','status');
+for(const [n,t] of [['110','報案'],['119','救護・消防']]){const b=mk('button','撥打 '+n+' '+t,em);b.className='red';let armed=0;b.onclick=()=>{if(Date.now()-armed<4000){armed=0;location.href='tel:'+n}else{armed=Date.now();msg.textContent='再按一次撥打 '+n}}}
+const share=mk('button','分享目前位置',em);share.className='red';em.append(msg);let link='';
+share.onclick=()=>{if(link){const d={title:'我的位置',url:link};(navigator.share?navigator.share(d):navigator.clipboard.writeText(link).then(()=>msg.textContent='已複製位置連結')).catch(e=>{if(e.name!=='AbortError')msg.textContent='分享失敗，請手動複製：'+link});return}
+ msg.textContent='定位中…';navigator.geolocation.getCurrentPosition(p=>{link='https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude;msg.textContent='定位完成，誤差約 '+Math.round(p.coords.accuracy)+' 公尺。尚未分享。';share.textContent='確認分享位置'},e=>msg.textContent=e.code===1?'定位權限被拒絕，請到瀏覽器設定允許':'定位失敗，請到空曠處再試',{timeout:15000,enableHighAccuracy:true})};
+em.addEventListener('click',e=>{if(e.target.textContent==='‹ 返回'){link='';share.textContent='分享目前位置';msg.textContent=''}});
+for(const n of ['醫院','藥局']){const a=mk('a','附近'+n+'（開啟 Google 地圖）',em);a.className='big';a.target='_blank';a.rel='noopener';a.href='https://www.google.com/maps/search/'+encodeURIComponent('附近'+n)}
+all.push({id:'em',name:'緊急安全',open:()=>em.hidden=false});
+const hb=mk('div');hb.id='hb';g('greet').after(hb);
+const home=()=>{hb.replaceChildren();const s=mk('button','🚨 緊急安全',hb);s.className='red';s.onclick=()=>em.hidden=false;mk('button','🔍 全部功能',hb).onclick=()=>{q.value='';render();al.hidden=false};
+ read('nx-fav').map(i=>all.find(a=>a.id===i)).filter(Boolean).forEach(x=>mk('button','★ '+x.name,hb).onclick=x.open)};
+paint.push(home);home();
+})();
+</script>
+<script>
+// 完整備份：資料加上設定、收藏與快捷功能
+{const $=i=>document.getElementById(i),K=['area','backed','budget','camdate','hide','order','range','theme','uname','nx-bar','nx-fav','nx-rec','nx-lang'],old=$('im').onclick;
+$('ex').onclick=()=>{const x={};K.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)x[k]=v});$('bk').value=JSON.stringify({nx:2,data,x});$('bk').select()};
+$('im').onclick=()=>{let o;try{o=JSON.parse($('bk').value)}catch(e){return old()}
+if(o?.nx!==2)return old();const d=o.data;if(!d||!valid(d)||!d.m.every(r=>typeof r.date==='string'&&typeof r.amt==='number'))return old();
+data=fix(d);save();K.forEach(k=>typeof o.x?.[k]==='string'?localStorage.setItem(k,o.x[k]):localStorage.removeItem(k));location.reload()}}
+</script>
+<style>
+#nh{display:flex;flex-direction:column;gap:10px;color:#f8fafc;order:-1}#nh button{margin:0;color:#f8fafc;font-family:inherit}
+.hero{margin:-4px -4px 0;padding:6px 4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 150'%3E%3Cpath fill='%23233163' d='M180 150V95h22V75h16v75h20V105h25v45h12V60h6V40h4V8h3v32h4v20h6v90h14V88h24v62h10V70h20v80z'/%3E%3C/svg%3E") right bottom/90% no-repeat}
+.hero small{font-weight:800;letter-spacing:2px}.hero h2{margin:14px 0 4px;font-size:1.6rem;line-height:1.35;color:#fff}
+#nh>*{order:0!important}#nh #nxw{margin:0;background:#111a33e6;border-radius:18px}
+.card2{display:flex;align-items:center;gap:14px;text-align:left;width:100%;min-height:56px;padding:10px 16px;border-radius:18px;background:#111827;border:1px solid #8b5cf644}
+.card2.ai{background:linear-gradient(100deg,#1e1b4b,#3b1d6e);border-color:#8b5cf6}.card2 i{font-style:normal;font-size:1.6rem}.card2.ai i{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c4b5fd,#4f46e5 55%,#111)}.card2 span{flex:1}.card2 small{display:block;color:#94a3b8}
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tg button,#al .tg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:82px;margin:0;padding:6px;width:auto;border-radius:18px;background:#141c33;border:1px solid #38bdf833;font-size:.85rem}.tg b{font-size:1.9rem;line-height:1}
+#old>summary{color:#94a3b8;padding:12px}#old{display:flex;flex-direction:column}
+nav button[data-v]:not([data-v=todo]):not([data-v=navi]):not([data-v=backup]){display:none!important}
+nav .nx{display:block;text-align:center;text-decoration:none;flex:1;background:none;border:0;color:#94a3b8;font-size:.75rem;margin:0;padding:4px}nav .nx b{display:block;font-size:1.35rem}
+#al h2{font-size:1.05rem;border-left:4px solid var(--c,#8b5cf6);padding-left:8px}
+#tp .row h1{text-align:center}#tabs button{border-radius:14px;background:#141c33;color:#f8fafc;border:0}#tabs button.on{background:linear-gradient(90deg,#8b5cf6,#4f46e5)!important}
+#tp #tf::before{content:"🚆 🚌";display:flex;align-items:center;justify-content:center;height:110px;font-size:3.4rem;border-radius:18px;background:linear-gradient(160deg,#1e3a8a,#0b1020);margin-bottom:10px}
+#tp li{background:#111827}#tp li b{color:#22c55e}
+#em{background:linear-gradient(#3f0a12,#080b14 45%)!important}#em h1::before{content:"⚠️ "}#em button.red{border-radius:30px;background:linear-gradient(#f87171,#dc2626)!important}
+#campop{background:#991b1b!important;color:#fff!important;border-color:#ef4444!important}
+body.driving #pause:not([hidden]){width:100%;min-height:52px;border-radius:26px;background:linear-gradient(90deg,#4f46e5,#7c3aed);color:#fff}
+</style>
+<script>
+(()=>{const g=id=>document.getElementById(id),mk=(t,h,p,c)=>{const e=document.createElement(t);if(h)e.innerHTML=h;if(c)e.className=c;if(p)p.append(e);return e};
+const home=g('greet').parentElement,nav=document.querySelector('nav'),tab=v=>nav.querySelector('[data-v='+v+']').click();
+const IC=[['導航','🧭'],['大眾','🚌'],['緊急','🚨'],['服務','🧰'],['行事曆','📅'],['記帳','👛'],['待辦','✅'],['筆記','📝'],['健康','💗'],['運動','🏃'],['經期','🌸'],['騎乘','🚴'],['習慣','🔁'],['清單','⭐'],['單字','🔤'],['作業','📚'],['番茄','🍅'],['計算','🧮'],['單位','📐'],['QR','🔳'],['圖片','🖼️'],['秒錶','⏱️'],['鬧鐘','⏰'],['時','🌏'],['密碼','🔑'],['貼文','✍️'],['文章','📰'],['CSV','📊'],['裝置','📱'],['天氣','⛅'],['交通','🚦'],['測速','📷'],['生活','🏠']];
+const icon=n=>(IC.find(x=>n.includes(x[0]))||[,'🔹'])[1];
+// 全部功能：用按鈕開啟既有頁面，再排成分類圖示格
+let allBtn;const openAll=(q='')=>{allBtn.click();const i=document.querySelector('#al input');i.value=q;i.dispatchEvent(new Event('input'))};
+allBtn=[...g('hb').children].find(b=>b.textContent.includes('全部功能'));
+const list=document.querySelector('#al input').nextElementSibling;
+new MutationObserver(()=>{let grid;[...list.children].forEach(n=>{if(n.tagName==='H2'){grid=null;return}if(n.tagName!=='BUTTON')return;if(!grid){grid=document.createElement('div');grid.className='tg';n.before(grid)}const t=n.textContent;n.innerHTML='<b>'+icon(t)+'</b>';n.append(t);grid.append(n)})}).observe(list,{childList:true});
+// 首頁
+const nh=mk('div','');nh.id='nh';const h=new Date().getHours();
+mk('div','<small>Λ NEXORA</small><h2>'+(h<11?'早安':h<18?'午安':'晚安')+'，<br>讓今天更有效率！</h2>',nh,'hero');
+nh.append(g('nxw'));
+const card=(ic,t,s,f,c)=>{const b=mk('button','<i>'+ic+'</i><span>'+t+'<small></small></span>›',nh,'card2 '+(c||''));b.type='button';b.querySelector('small').textContent=s;b.onclick=f;return b};
+card('','AI 助理','目前支援固定指令與語音輸入',()=>tab('ai'),'ai');
+card('🔍','搜尋功能或服務','',()=>{openAll();document.querySelector('#al input').focus()});
+const tg=mk('div','',nh,'tg'),tool=n=>()=>{const b=[...document.querySelectorAll('.menu h2+div>button')].find(x=>x.textContent.includes(n));if(!b)return openAll(n);tab(b.closest('section').id);b.click()};
+[['🧭','導航',()=>tab('navi')],['🚌','大眾運輸',()=>g('bt').click()],['💗','健康運動',()=>tab(nav.querySelector('[data-v=health]')?'health':'tools')],['📅','行事曆',tool('行事曆')],['👛','記帳',()=>tab('money')],['🔲','全部功能',()=>openAll()]].forEach(([i,t,f])=>mk('button','<b>'+i+'</b>'+t,tg).onclick=f);
+const sum=card('📋','今日摘要','',()=>{g('old').open=true;g('old').scrollIntoView({behavior:'smooth'})});
+const upd=()=>sum.querySelector('small').textContent=(g('v1')?.textContent||'0').trim()+' 件待辦事項';
+const em=card('🚨','緊急安全','110・119・分享位置',()=>g('em').hidden=false);em.style.borderColor='#ef4444';
+const fav=g('hb');[...fav.children].slice(0,2).forEach(b=>b.style.display='none');new MutationObserver(()=>[...fav.children].slice(0,2).forEach(b=>b.style.display='none')).observe(fav,{childList:true});
+const old=mk('details','<summary>更多首頁內容（今日清單、匯率、生活服務）</summary>');old.id='old';[...home.children].forEach(c=>{if(c!==fav)old.append(c)});
+home.prepend(nh,fav,old);upd();if(g('v1'))new MutationObserver(upd).observe(g('v1'),{childList:true});
+// 底部導覽
+const nb=(i,t,f)=>{const b=mk('a','<b>'+i+'</b>'+t,null,'nx');b.href='#';b.setAttribute('role','button');b.onclick=e=>{e.preventDefault();f()};nav.insertBefore(b,nav.querySelector('[data-v=backup]'))};
+nav.insertBefore(nav.querySelector('[data-v=navi]'),nav.querySelector('[data-v=backup]'));
+nb('🚌','交通',()=>g('bt').click());nb('🔲','全部功能',()=>openAll());
+// 緊急頁補上停車場
+const p=mk('a','附近停車場（開啟 Google 地圖）',g('em'),'big');p.target='_blank';p.rel='noopener';p.href='https://www.google.com/maps/search/'+encodeURIComponent('附近停車場');
+// 天氣 5 天改顯示星期
+const wk=()=>g('nxw').querySelectorAll('.days>div').forEach(d=>{const n=d.firstChild;const m=n?.nodeType===3&&n.data.match(/^(\d\d)\/(\d\d)$/);if(m)n.data='週'+'日一二三四五六'[new Date(new Date().getFullYear()+(m[1]==='01'&&new Date().getMonth()===11),m[1]-1,m[2]).getDay()]});
+new MutationObserver(wk).observe(g('nxw'),{childList:true});
+})();
+</script>
+<style>.tg b svg,#nh .card2 i svg{width:34px;height:34px;display:block;filter:drop-shadow(0 2px 6px #0008)}nav .nx b svg{width:24px;height:24px;margin:0 auto 2px;display:block}.hero small img{width:24px;height:24px;border-radius:6px;vertical-align:middle;margin-right:6px}.card2.ai i svg{display:none}</style>
+<script>
+(()=>{const W='fill="#fff" ',L='fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" ';
+const box=p=>'<rect x="3" y="3" width="18" height="18" rx="5" fill="G"/>'+p;
+const S={
+nav:['b','<path d="M21 3L3 10.5l8 2.500 2.500 8z" fill="G"/>'],
+bus:['c','<rect x="4" y="3" width="16" height="15" rx="4" fill="G"/><path d="M6.500 6.500h11v5h-11z" '+W+'/><circle cx="8" cy="15" r="1.3" '+W+'/><circle cx="16" cy="15" r="1.3" '+W+'/><path d="M6 18h3v3H6zM15 18h3v3h-3z" fill="G"/>'],
+heart:['p','<path d="M12 21C-4 11 5-1 12 7c7-8 16 4 0 14z" fill="G"/>'],
+cal:['r',box('<path d="M3 9h18M8 2v4M16 2v4M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01" '+L+'/>')],
+wallet:['o',box('<path d="M3 8h15M14 12h7v5h-7z" '+L+'/>')],
+grid:['v','<g fill="G"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></g>'],
+alert:['r','<path d="M12 2l11 19H1z" fill="G"/><path d="M12 9v5M12 17.500h.01" '+L+'/>'],
+list:['v',box('<path d="M7 9l2 2 3-4M14 9h3M8 16h9" '+L+'/>')],
+note:['o',box('<path d="M8 8h8M8 12h8M8 16h5" '+L+'/>')],
+clock:['b','<circle cx="12" cy="12" r="10" fill="G"/><path d="M12 6v6l4 2" '+L+'/>'],
+calc:['v',box('<path d="M7 7h10M8 12h.01M12 12h.01M16 12h.01M8 17h.01M12 17h.01M16 17h.01" '+L+'/>')],
+image:['b',box('<path d="M6 17l5-6 3 3 2-2 3 5zM16 8h.01" '+L+'/>')],
+key:['c',box('<circle cx="9" cy="12" r="3" '+L+'/><path d="M12 12h6v3" '+L+'/>')],
+run:['g','<circle cx="14" cy="4" r="2.500" fill="G"/><path d="M13 8l-4 6 4 3-2 5M13 8l3 5h4M9 14l-5 1M12 9L7 9" fill="none" stroke="G" stroke-width="2.6" stroke-linecap="round"/>'],
+sun:['o','<circle cx="12" cy="12" r="5" fill="G"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1" stroke="G" stroke-width="2.2" stroke-linecap="round"/>'],
+tool:['b',box('<path d="M8 16l5-5M13 11a3 3 0 104-4l-2 2" '+L+'/>')],
+search:['v','<circle cx="10" cy="10" r="7" fill="none" stroke="G" stroke-width="2.6"/><path d="M15 15l6 6" stroke="G" stroke-width="2.6" stroke-linecap="round"/>']};
+const C={b:['#60a5fa','#2563eb'],c:['#67e8f9','#0284c7'],p:['#f9a8d4','#db2777'],r:['#fb7185','#dc2626'],o:['#fcd34d','#ea580c'],v:['#c4b5fd','#6d28d9'],g:['#5eead4','#059669']};
+const M={'🧭':'nav','🚦':'nav','🚌':'bus','💗':'heart','🌸':'heart','📅':'cal','👛':'wallet','🔲':'grid','🚨':'alert','📷':'alert','✅':'list','⭐':'list','📝':'note','📋':'note','✍️':'note','📰':'note','🔤':'note','📚':'note','⏱️':'clock','⏰':'clock','🌏':'clock','🍅':'clock','🔁':'clock','🧮':'calc','📊':'calc','🔳':'grid','🖼️':'image','🔑':'key','🏃':'run','🚴':'run','⛅':'sun','🔍':'search'};
+let n=0;const svg=e=>{const [c,p]=S[M[e]||'tool'],id='nxg'+n++;return '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop stop-color="'+C[c][0]+'"/><stop offset="1" stop-color="'+C[c][1]+'"/></linearGradient></defs>'+p.replace(/"G"/g,'"url(#'+id+')"')+'</svg>'};
+const swap=()=>document.querySelectorAll('.tg b,#nh .card2 i,nav .nx b').forEach(x=>{if(!x.firstElementChild&&x.textContent)x.innerHTML=svg(x.textContent)});
+swap();new MutationObserver(swap).observe(document.querySelector('#al'),{childList:true,subtree:true});
+const s=document.querySelector('.hero small');s.innerHTML='<img src="icon-192.png" alt="">NEXORA';
+})();
+</script>
+<style>
+.pn{border:1px solid var(--c);border-radius:22px;padding:12px;margin:12px auto;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 18%,#0b1020),#0b1020 55%)}
+.pn h3{margin:0;font-size:1.2rem;color:#fff}.pn>p{margin:2px 0 10px;color:#94a3b8;font-size:.85rem}.pn .tg{margin:0}
+.pn .st{display:flex;justify-content:space-between;align-items:center;background:#141c33;border-radius:18px;padding:14px;margin-top:8px}.pn .st b{font-size:1.6rem}
+.pn .ring{width:150px;height:150px;border-radius:50%;margin:0 auto 10px;display:grid;place-content:center;text-align:center;background:radial-gradient(#0b1020 60%,transparent 61%),conic-gradient(from 220deg,#2dd4bf,#8b5cf6 75%,#1e293b 0)}.pn .ring b{font-size:1.8rem}
+#al .pn>button{background:linear-gradient(90deg,#8b5cf6,#4f46e5);border:0;color:#fff;border-radius:26px}
+</style>
+<script>
+(()=>{const list=document.querySelector('#al input').nextElementSibling,tab=v=>document.querySelector('nav [data-v='+v+']').click();
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const tile=(n,f)=>{const b=mk('button','',n);b.innerHTML='<b></b>';b.firstChild.textContent={'待辦事項':'✅','記帳':'👛','筆記':'📝'}[n];b.append(n);b.onclick=()=>{document.getElementById('al').hidden=true;f()};return b};
+new MutationObserver(()=>{const h=[...list.children].find(n=>n.tagName==='H2'&&n.textContent==='所有工具');if(!h)return;const g=h.nextElementSibling;let rest=[...g.children];h.remove();
+ const take=keys=>keys.flatMap(k=>{const i=rest.findIndex(b=>b.textContent.includes(k));return i<0?[]:rest.splice(i,1)});
+ const panel=(title,sub,color,tiles)=>{const p=mk('div','pn');p.style.setProperty('--c',color);p.append(mk('h3','',title),mk('p','',sub));const t=mk('div','tg');t.append(...tiles);p.append(t);list.insertBefore(p,g);return p};
+ const life=panel('生活管理','規劃每一天的美好','#8b5cf6',[...take(['行事曆']),tile('待辦事項',()=>tab('todo')),tile('記帳',()=>tab('money')),tile('筆記',()=>tab('note')),...take(['習慣','清單'])]);
+ const st=mk('div','st'),l=mk('span','','本月支出'),v=mk('b','',document.getElementById('v2')?.textContent||'$0');st.append(l,v);life.append(st);
+ const sp=panel('健康運動','記錄運動，挑戰更好的自己','#2dd4bf',take(['健康','經期','運動計畫']));
+ const ride=take(['騎乘'])[0],from=Date.now()-7*864e5,wk=(data.g||[]).filter(x=>Date.parse(x.date)>from),km=wk.reduce((a,x)=>a+x.km,0),min=Math.round(wk.reduce((a,x)=>a+(x.sec||0),0)/60);
+ const ring=mk('div','ring');ring.append(mk('b','',km.toFixed(1)+' km'),mk('span','','本週里程・'+min+' 分'));sp.children[1].after(ring);
+ if(ride){const go=mk('button','','開始騎乘 →');go.onclick=()=>ride.click();sp.append(go)}
+ const tools=panel('實用工具','多種工具，隨時可用','#38bdf8',take(['計算','QR','單位','秒錶','鬧鐘','世界','密碼','圖片']));
+ panel('學習與專注','單字、作業與番茄鐘','#f59e0b',take(['單字','作業','番茄']));
+ panel('更多工具','天氣、交通與其他','#94a3b8',rest);g.remove();
+}).observe(list,{childList:true});
 })();
 </script>
 </body>
