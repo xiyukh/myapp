@@ -3,9 +3,16 @@
 <head>
 <meta charset="utf-8">
 <link rel="apple-touch-icon" href="icon.png">
-<meta name="apple-mobile-web-app-title" content="一手掌">
-<title>一手掌</title>
-<meta name="claude:search" content="一手掌是手機用的繁體中文小工具，包含待辦清單、記帳和筆記。可新增、完成、刪除項目，查看本月收支，並用文字備份與還原資料。">
+<meta name="apple-mobile-web-app-title" content="NEXORA">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<meta name="theme-color" content="#080B14">
+<title>NEXORA</title>
+<meta name="claude:search" content="NEXORA是手機用的繁體中文小工具，包含待辦清單、記帳和筆記。可新增、完成、刪除項目，查看本月收支，並用文字備份與還原資料。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -50,7 +57,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 .links{display:grid;grid-template-columns:1fr 1fr;gap:10px}.links a{padding:24px 16px;border-radius:24px;background:#d8f0ff;color:var(--ink);font-weight:700;text-decoration:none}
 #chips,#custom,.pick{display:flex;flex-wrap:wrap;gap:8px;width:100%}.pick button{flex:1;padding:6px}#chips button[aria-pressed=true],#custom button[aria-pressed=true]{background:#ffd45c}
 #msg{color:#b9341f}#cams{white-space:pre-line}
-#toast{position:fixed;z-index:5;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 20px;border-radius:99px;background:#c9f2df;animation:rise .25s}
+#toast{position:fixed;z-index:700;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 20px;border-radius:99px;background:#c9f2df;animation:rise .25s}
 #hud{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#15112e;color:#fff;padding:24px;text-align:center}#hud p{margin:4px}#hud small{color:#c4bee6}#hv{font-size:8rem;font-weight:800;line-height:1}
 #sign{width:110px;height:110px;border-radius:50%;border:12px solid #e5343d;background:#fff;color:#111;font-size:2.4rem;font-weight:800;display:grid;place-items:center;visibility:hidden}
 #bar{width:100%;height:14px;border-radius:9px;background:#342d66;overflow:hidden;margin:16px 0}#bar i{display:block;height:100%;width:0;background:#ffd45c;transition:width .4s}#hud.over{animation:danger .8s infinite}
@@ -60,12 +67,85 @@ section:not([hidden]),.menu:not([hidden]),li,.tile,.menu button,#quick button{an
 li.empty{display:block;text-align:center;color:var(--mute);padding:26px}li.empty::before{content:"🎈";display:block;font-size:3rem;animation:float 2.4s ease-in-out infinite}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+:root{--bg:#090b16;--card:#161a2e;--ink:#f2f3fc;--mute:#9298b8;--tan:#7357f6;color-scheme:dark}
+input,select,textarea,button{border:1px solid #272c48}button.go{background:var(--tan);color:#fff;box-shadow:none}li,.tile,#quick button{box-shadow:none}
+.del{background:#20253e}#scene,#quick{display:none}#greet{order:0}#greet b{display:block;font-size:1.5rem}#gear{position:absolute;right:16px}
+#live{order:1;background:var(--card);margin:10px 0}#ask{order:2;margin:0 0 10px}#ask button{background:var(--tan);color:#fff}
+#main4{order:3;display:grid;grid-template-columns:1fr 1fr;gap:8px}#main4 button{min-height:92px;border-radius:22px;font-size:1.1rem}#main4 span{display:block;font-size:2rem}
+#tiles .tile,#g1,#g2,#g3,#g4,.menu div button:nth-child(n),.links a:nth-child(n),#hs div:nth-child(n),#pi{background:var(--card);color:var(--ink)}
+nav{background:#111427;z-index:600}nav button{color:var(--mute)}nav button[aria-current=page],#today li button,#chips button[aria-pressed=true],#custom button[aria-pressed=true],#modes button[aria-pressed=true],#start{background:var(--tan);color:#fff}
+nav [data-v=money],nav [data-v=note],nav [data-v=health]{display:none}nav [data-v=backup]{display:grid}
+#navi{position:fixed;inset:0;z-index:4;background:var(--bg)}#map{position:absolute;inset:0}
+#ntop{position:absolute;z-index:500;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px))}#ntop form{margin:0}#res{max-height:45vh;overflow:auto}
+#turn{background:#1747c9;border-radius:20px;padding:14px 18px;font-size:1.3rem}#turn b{display:block;font-size:2.4rem}
+#nbot{position:absolute;z-index:500;left:10px;right:10px;bottom:calc(90px + env(safe-area-inset-bottom,0px));background:#111427ee;border-radius:24px;padding:12px}#nbot p{margin:0 0 6px;white-space:pre-line}
+body.driving nav{display:none}body.driving #nbot{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+:root.light{--bg:#f4f5fb;--card:#fff;--ink:#181a2e;--mute:#62678a;color-scheme:light}:root.light :is(input,select,textarea,button){border-color:#d9dcee}:root.light :is(nav,#nbot){background:#fff}:root.light .del{background:#ececf6}
+#offline{position:fixed;z-index:800;top:env(safe-area-inset-top,0px);left:0;right:0;margin:0;text-align:center;background:#ffd45c;color:#111;font-size:.85rem}
+:root{--bg:#080b14;--card:#111827;--ink:#f8fafc;--mute:#94a3b8;--tan:#8b5cf6}
+body{font-family:-apple-system,"PingFang TC",sans-serif;background:radial-gradient(90% 45% at 90% 0,#31206b55,transparent),var(--bg);min-height:100vh}
+#live,#ask,#main4 button,li,form:not(#ask):not(#ask2):not(#dest),.menu div button,#tiles .tile,#sum,#sport,#donut{border:1px solid #8b8fd022;background:linear-gradient(160deg,#19223599,#111827cc);border-radius:18px}
+:root.light :is(#live,#ask,#main4 button,li,form,.menu div button,#tiles .tile,#sport){background:#fff}
+form:not(#ask):not(#ask2):not(#dest){padding:12px}svg.ic{width:30px;height:30px;fill:none;stroke:#a78bfa;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#greet{padding-right:110px}#gear{font-size:.8rem}
+#live{display:grid;grid-template-columns:52px 1fr;column-gap:12px;padding:14px}#live>svg{width:48px;height:48px;grid-row:span 2;align-self:center}
+#live .pick{grid-column:2}#live select{min-height:30px;padding:2px 8px;font-size:.8rem}#wx{grid-column:2;margin:4px 0;font-size:.85rem;color:var(--mute)}#wx::first-line{font-size:1.4rem;color:var(--ink)}#live small{grid-column:1/3;font-size:.65rem}
+#ask{padding:20px 14px 14px;justify-content:center;background:radial-gradient(120% 90% at 50% 0,#6d3df0aa,#141a33 70%)!important}
+#ask::before{content:"✦  AI 助理\A指令模式：導航、記帳、待辦、筆記";white-space:pre;width:100%;text-align:center;font-size:1.05rem;font-weight:700;color:#fff}
+#main4{grid-template-columns:repeat(3,1fr)}#main4 button{min-height:104px;padding:10px 4px;font-size:.9rem;display:grid;justify-items:center;align-content:center;gap:2px}#main4 small{font-size:.7rem;font-weight:400}
+#tiles .tile{min-height:96px}.tile::after{display:none}li.empty::before{display:none}
+nav{background:#0d1222ee;backdrop-filter:blur(14px)}nav button[aria-current=page]{background:none;color:#a78bfa}
+nav [data-v=ai],nav [data-v=ai][aria-current=page]{background:linear-gradient(140deg,#8b5cf6,#4f46e5);color:#fff;width:64px;flex:none;height:64px;border-radius:50%;margin-top:-24px;align-content:center;box-shadow:0 0 18px #8b5cf688}
+.menu div{grid-template-columns:repeat(3,1fr)!important}.menu div button{text-align:center!important;padding:12px 4px!important;font-size:.82rem;min-height:96px!important}.menu button span{display:flex;justify-content:center;margin-bottom:6px}
+#donut{width:150px;height:150px;border-radius:50%;margin:8px auto 14px;-webkit-mask:radial-gradient(transparent 48%,#000 49%);mask:radial-gradient(transparent 48%,#000 49%);border:0}
+#sport{padding:16px;margin-bottom:12px}#sport b{font-size:2.6rem}#sport .bars{display:flex;gap:6px;align-items:flex-end;height:80px}#sport .bars i{flex:1;background:linear-gradient(#8b5cf6,#38bdf833);border-radius:6px;min-height:3px}
+#turn{background:linear-gradient(140deg,#2563eb,#1d4ed8)}#turn b::before{content:"↱  "}
+#meter{display:none;align-items:baseline;gap:8px}body.driving #meter{display:flex}#spd2{font-size:3.2rem}#lim{margin-left:auto;align-self:center;width:58px;height:58px;border-radius:50%;border:6px solid #ef4444;background:#fff;color:#111;font:700 1.3rem/46px sans-serif;text-align:center}#lim[hidden]{display:none}
+header{gap:0}#greet b{font-size:1.45rem}#gear{display:none}#bell{display:block!important;position:absolute;right:16px;width:48px;padding:0;border:0;background:none}
+#live{margin:12px 0 10px;grid-template-columns:64px 1fr;cursor:pointer}#live>svg{width:58px;height:58px;stroke:#fbbf24}#wx{white-space:pre-line}#live:not(.open) .pick,#live:not(.open) small{display:none}
+#ask{position:relative;overflow:hidden;padding:92px 14px 16px;border-color:#8b5cf677!important;flex-wrap:wrap}
+#ask::before{content:"AI 助理\A有什麼想做的？（指令模式）";position:absolute;top:52px;left:0;right:0;font-size:1rem;line-height:1.35}
+#ask::after{content:"✦";position:absolute;top:8px;left:50%;margin-left:-21px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:1.4rem;background:radial-gradient(#8b5cf6,#312e81);box-shadow:0 0 28px #8b5cf6}
+#ask input,#ask2 input{border-radius:99px}#ask button{border-radius:50%;width:50px;padding:0;font-size:1.3rem}
+#main4{gap:10px}#main4 button:nth-child(3) .ic{stroke:#22c55e}#main4 button:nth-child(4) .ic{stroke:#2dd4bf}#main4 button:nth-child(5) .ic{stroke:#38bdf8}
+#summary{order:3;display:block;width:100%;text-align:left;margin-top:12px;border-radius:18px;background:#141b2e;padding:14px 18px}#summary small{font-weight:400}
+.bub{margin:8px 0;padding:12px 16px;border-radius:18px;background:#192235;width:fit-content;max-width:85%;white-space:pre-wrap}.bub.me{margin-left:auto;background:linear-gradient(140deg,#8b5cf6,#4f46e5);color:#fff}
+#campop{position:absolute;z-index:500;left:50%;transform:translateX(-50%);top:34%;background:#fff;color:#111;border-radius:14px;padding:10px 16px;font-weight:700;white-space:pre;border-left:12px solid #ef4444;box-shadow:0 6px 20px #0006}#campop[hidden]{display:none}
+#voice,#locate{position:fixed;left:12px;width:56px;height:56px;border-radius:50%;padding:0;font-size:.75rem;background:#111827;color:#fff;top:52%}#locate{top:calc(52% + 66px)}
+#dev{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}#dev div{padding:14px;border-radius:18px;background:#141b2e}#dev b{display:block;font-size:1.15rem;overflow-wrap:anywhere}
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop stop-color='%23090b1a'/%3E%3Cstop offset='.5' stop-color='%23342a63'/%3E%3Cstop offset='1' stop-color='%23080b14'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='520' fill='url(%23s)'/%3E%3Cpath d='M0 260L70 205L120 240L190 170L270 250L330 210L400 245V520H0Z' fill='%23141530'/%3E%3Cpath d='M0 320Q110 270 210 340T400 320V520H0Z' fill='%230b0e1c'/%3E%3Cpath d='M190 345Q260 390 120 520H330Q330 420 205 345Z' fill='%23181c30'/%3E%3C/svg%3E") top/100% 520px no-repeat,#080b14}
+:root.light body{background:var(--bg)}
+#wxc{display:flex;gap:12px;align-items:center;grid-column:1/3}#wxc svg{width:52px;height:52px}#wxc b{font-size:1.7rem;display:block;line-height:1.1}#wxc .r{margin-left:auto;text-align:right;font-size:.85rem}
+#live{display:block}#live>svg,#wx{display:none}
+#main4 .ic{width:34px;height:34px;fill:currentColor;stroke:currentColor}#main4 button:nth-child(n) .ic{stroke:currentColor}#main4 button{color:var(--ink)}
+#main4 button .ic{color:#8b5cf6}#main4 button:nth-child(3) .ic{color:#22c55e;fill:none;stroke-width:2.6}#main4 button:nth-child(4) .ic{color:#2dd4bf}#main4 button:nth-child(5) .ic{color:#7dd3fc}
+#summary{display:flex;gap:12px;align-items:center}#summary svg{width:30px;height:30px;fill:#22c55e}#summary span{flex:1}
+.card{padding:16px;border-radius:20px;background:#141a2e;border:1px solid #8b8fd022;margin-bottom:12px}:root.light .card{background:#fff}
+.amt{font-size:2.4rem;font-weight:700}.wide{width:100%}
+#legend{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}#legend #donut{margin:0}#legend p{display:flex;gap:8px;margin:6px 0;font-size:.9rem}#legend i{width:10px;height:10px;border-radius:50%;align-self:center}#legend p span{margin-left:auto}
+#money #sum,#chart{display:none}
+.tabs{display:flex;background:#0d1222;border-radius:99px;padding:4px}.tabs button{flex:1;min-height:38px;padding:4px;border:0;background:none;border-radius:99px}.tabs button[aria-pressed=true]{background:#7c4dff;color:#fff}
+#sport svg.g{width:100%;height:100px}.stats{display:flex;justify-content:space-between;text-align:center;margin:10px 0}.stats b{font-size:1.15rem!important;display:block}#track{width:100%;height:110px;background:#1d3b33;border-radius:14px}
+#cal{padding:12px;border-radius:20px;background:#141a2e}#cal span{cursor:pointer}#cal .now{background:#7c4dff;color:#fff}#le li:not(.empty)::before{content:"";width:12px;height:12px;border-radius:50%;background:#8b5cf6;flex:none}#le li:nth-child(even)::before{background:#38bdf8}
+#plus{position:fixed;right:20px;bottom:110px;width:56px;height:56px;border-radius:50%;background:#7c4dff;color:#fff;font-size:1.8rem;padding:0;z-index:3}
+#quickt{display:grid;grid-template-columns:1fr 1fr;gap:10px}#quickt button{min-height:100px;display:grid;justify-items:center;align-content:center;gap:6px;border-radius:18px;background:#141a2e}#more{width:100%;margin-top:12px}.menu:not(.all)>h2,.menu:not(.all)>div:not(#quickt){display:none}
+#ai h1::before{content:"✦ ";color:#8b5cf6}#ai>p,#ai>ul{font-size:.8rem}.bub button{display:block;min-height:34px;padding:2px 10px;margin-top:6px;font-size:.75rem}
+#ask2{position:sticky;bottom:96px;background:#111827!important;border-radius:24px!important}#ask2 #mic{border-radius:99px}
+#nbot{border-radius:26px}#end{border-radius:99px}#main4 .ic{fill-rule:evenodd}#toast{color:#111}#toast span{color:#111}
+.brandbar{order:0;width:140px;height:40px;margin-bottom:10px}#bell{top:14px}
+#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#080B14;color:#E2E8F0;animation:bye .4s ease 1.1s forwards}
+#splash svg{width:70%;max-width:300px}#splash p{letter-spacing:.3em;font-size:.75rem;margin:14px 0 4px}#splash small{color:#94A3B8}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash{display:none}}
 </style>
 </head>
-<body>
+<body><div id="splash"><svg class="" viewBox="0 0 320 200" role="img" aria-label="NEXORA"><g transform="translate(100 8)"><defs><linearGradient id="nx2" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs><path d="M24 98L60 20L96 98" fill="none" stroke="#E2E8F0" stroke-width="15" stroke-linejoin="round"/><ellipse cx="60" cy="66" rx="55" ry="17" transform="rotate(-24 60 66)" fill="none" stroke="url(#nx2)" stroke-width="6"/><circle cx="108" cy="45" r="5" fill="#fff"/></g><g transform="translate(22 148)"><path d="M0 40V0L30 40V0 M72 0H46V40H72 M46 20H68 M88 0L120 40 M120 0L88 40 M156 0a20 20 0 100 40a20 20 0 100-40 M194 40V0H212a11 11 0 010 22H194 M210 22L225 40 M240 40L258 0L276 40 M247 28H269" fill="none" stroke="#E2E8F0" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g></svg><p>ALL-IN-ONE SMART APP</p><small>一個 App，掌握所有生活。</small></div>
 <main>
 <p id="msg" role="status"></p>
-<header><button id="gear" aria-label="設定與備份">⚙️ 設定</button><div id="scene"><span id="hello">你好</span><svg viewBox="0 0 400 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle class="sun" cx="330" cy="30" r="24" fill="#ffd45c"/><g class="cloud" fill="#fff"><circle cx="120" cy="34" r="14"/><circle cx="140" cy="26" r="19"/><circle cx="162" cy="36" r="13"/></g><path d="M0 75Q100 20 210 75T400 60V110H0Z" fill="#8fdcb4"/><path d="M0 95Q140 55 260 95T400 90V110H0Z" fill="#5cc595"/></svg></div><p id="top"></p><p class="sub">本月結餘</p><div id="live"><div class="pick"><select class="grow" id="county" aria-label="縣市"></select><select class="grow" id="city" aria-label="鄉鎮市區"></select></div><p id="wx">天氣讀取中</p><p id="fx">匯率讀取中</p><small>天氣與空氣品質：Open-Meteo。匯率：<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>（參考中間價，非銀行牌告）。</small></div>
+<header><svg class="brandbar" viewBox="0 0 430 120" role="img" aria-label="NEXORA"><defs><linearGradient id="nx" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs><path d="M24 98L60 20L96 98" fill="none" stroke="#E2E8F0" stroke-width="15" stroke-linejoin="round"/><ellipse cx="60" cy="66" rx="55" ry="17" transform="rotate(-24 60 66)" fill="none" stroke="url(#nx)" stroke-width="6"/><circle cx="108" cy="45" r="5" fill="#fff"/><g transform="translate(138 40)"><path d="M0 40V0L30 40V0 M72 0H46V40H72 M46 20H68 M88 0L120 40 M120 0L88 40 M156 0a20 20 0 100 40a20 20 0 100-40 M194 40V0H212a11 11 0 010 22H194 M210 22L225 40 M240 40L258 0L276 40 M247 28H269" fill="none" stroke="#E2E8F0" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g></svg><div id="greet"><b id="hi"></b><small id="date"></small></div>
+<form id="ask"><input class="grow" id="askq" placeholder="例如：導航到台北101、記帳 飲食 120" aria-label="快速指令"><button>送出</button></form>
+<div id="main4"></div><button id="gear" aria-label="設定與備份">⚙️ 設定</button><div id="scene"><span id="hello">你好</span><svg viewBox="0 0 400 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle class="sun" cx="330" cy="30" r="24" fill="#ffd45c"/><g class="cloud" fill="#fff"><circle cx="120" cy="34" r="14"/><circle cx="140" cy="26" r="19"/><circle cx="162" cy="36" r="13"/></g><path d="M0 75Q100 20 210 75T400 60V110H0Z" fill="#8fdcb4"/><path d="M0 95Q140 55 260 95T400 90V110H0Z" fill="#5cc595"/></svg></div><p id="top"></p><p class="sub">本月結餘</p><div id="live"><div class="pick"><select class="grow" id="county" aria-label="縣市"></select><select class="grow" id="city" aria-label="鄉鎮市區"></select></div><p id="wx">天氣讀取中</p><p id="fx">匯率讀取中</p><small>天氣與空氣品質：Open-Meteo。匯率：<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>（參考中間價，非銀行牌告）。</small></div>
 <input id="q" type="search" placeholder="搜尋待辦、帳目、筆記" aria-label="搜尋" style="width:100%;margin-bottom:8px"><ul id="found"></ul><p id="remind" hidden></p><h1>今天</h1><ul id="today"></ul><div id="tiles"><button class="tile" id="g1" data-go="todo"><span>未完成待辦</span><b id="v1"></b></button><button class="tile" id="g2" data-go="money"><span>本月支出</span><b id="v2"></b></button><button class="tile" id="g3" data-go="money"><span>本月收入</span><b id="v3"></b></button><button class="tile" id="g4" data-go="note"><span>筆記</span><b id="v4"></b></button></div></header>
 <section id="todo">
 <h1>待辦</h1>
@@ -76,7 +156,7 @@ li.empty{display:block;text-align:center;color:var(--mute);padding:26px}li.empty
 <h1>記帳</h1>
 <div id="sum"></div>
 <form id="fm"><select id="mk" aria-label="收支"><option value="-1">支出</option><option value="1">收入</option></select><input class="grow" id="ma" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="金額" required><div class="pick wide"><button type="button" data-a="50">50</button><button type="button" data-a="100">100</button><button type="button" data-a="200">200</button><button type="button" data-a="500">500</button></div><select id="mc" aria-label="分類"><option>飲食</option><option>交通</option><option>購物</option><option>帳單</option><option>娛樂</option><option>薪水</option><option>其他</option></select><input class="grow" id="mn" placeholder="備註（可不填）"><button class="go">記一筆</button></form>
-<ul id="lm"></ul>
+<h1>本月預算與分類</h1><input id="bud" type="number" inputmode="numeric" min="0" placeholder="每月預算" aria-label="每月預算"><p id="budr"></p><div id="chart"></div><h1>明細</h1><ul id="lm"></ul>
 <h1>每月固定支出</h1>
 <form id="fr"><input class="grow" id="rn" placeholder="名稱，例如房租" required><input class="grow" id="ra" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="金額" required><input class="grow" id="rd" type="number" inputmode="numeric" min="1" max="31" placeholder="每月幾號" required><button class="go">設定自動記帳</button></form>
 <ul id="lr"></ul>
@@ -126,6 +206,19 @@ li.empty{display:block;text-align:center;color:var(--mute);padding:26px}li.empty
 <p id="spd" class="sum">—</p><p id="cams"></p>
 <div class="bar"><button id="camgo">開始提醒</button><button id="camstop">停止</button></div>
 <p><small>僅在此畫面開著、螢幕亮著時提醒。只能粗略依行進方向過濾，資料可能漏列或過期，也不含移動式測速，請以現場標誌與速限為準。行車前先啟動，開車時不要操作手機。</small></p>
+<h1>詳細天氣</h1><p><small>地區跟首頁天氣相同。警報請看中央氣象署。</small></p><button class="go" id="fcgo">查詢預報</button><ul id="fcl"></ul>
+<h1>騎乘紀錄</h1><div id="sport"></div><p id="rstat">保持畫面開著才會記錄。GPS 速度與距離有誤差。</p><div class="pick"><button id="rgo">開始記錄</button><button id="rstop">結束並儲存</button></div><p><small>匯入 GPX</small><input type="file" id="gpx" accept=".gpx"></p><ul id="lg"></ul>
+<h1>清單與收藏</h1><form id="fli"><select id="xk" aria-label="類別"><option>購物</option><option>目標</option><option>地點</option><option>訓練</option><option>裝備保養</option><option>比賽</option></select><input class="grow" id="xt" placeholder="內容或地名" required><button class="go">新增</button></form><ul id="lx"></ul>
+<h1>QR Code</h1><form id="fqr"><input class="grow" id="qrt" placeholder="文字或網址" required><button>產生</button></form><div id="qrbox"></div><p><small>掃描：拍照或選圖片</small><input type="file" id="qrs" accept="image/*"></p><p id="qrr"></p>
+<h1>秒錶</h1><p id="sw" class="sum">0.0 秒</p><div class="pick"><button id="swgo">開始／停止</button><button id="swz">歸零</button></div>
+<h1>密碼與抽籤</h1><button class="go" id="pwgo">產生 16 位密碼</button><p id="pwr"></p><form id="fd"><input class="grow" id="dl" placeholder="選項用空格分開" required><button>抽一個</button></form><p id="dr" class="sum"></p>
+<h1>世界時鐘</h1><ul id="wc"></ul>
+<h1>鬧鐘</h1><p><small>只有 App 開著、螢幕亮著才會響。重要鬧鐘請用 iPhone 時鐘。</small></p><form id="fal"><input class="grow" type="time" id="alt" required aria-label="時間"><button class="go">設定鬧鐘</button></form><p id="als"></p><button id="alx">取消鬧鐘</button>
+<h1>時區換算</h1><p><small>輸入台北時間</small></p><input type="datetime-local" id="tz" aria-label="台北時間"><ul id="tzl"></ul>
+<h1>貼文草稿</h1><p><small>套用固定範本，不是 AI。</small></p><form id="fpost"><input class="wide" id="pt1" placeholder="主題，例如：週末騎車" required><input class="wide" id="pt2" placeholder="重點或心得" required><button class="go">產生草稿</button></form><textarea id="pout2" aria-label="草稿"></textarea>
+<h1>文章重點擷取</h1><p><small>挑出原文裡的幾句話，不是 AI 摘要。</small></p><textarea id="sumin" aria-label="文章" placeholder="貼上文章"></textarea><button class="go" id="sumgo">擷取重點</button><p id="sumout" style="white-space:pre-line"></p>
+<h1>CSV 與 JSON</h1><input type="file" id="cj" accept=".csv,.json,.txt"><p id="cjo" style="white-space:pre;overflow:auto"></p>
+<h1>裝置監控</h1><p><small>網頁只能讀到瀏覽器開放的資訊。CPU 使用率、溫度、記憶體用量、電池健康和其他 App 都讀不到。</small></p><div id="dev"></div><div class="pick"><button id="ping">測網路延遲</button><button id="bench">效能測試</button><button id="motion">動作感測</button></div><p id="devr"></p>
 <h1>行事曆與倒數日</h1>
 <div class="bar"><button id="prev" aria-label="上個月">‹</button><b id="mon"></b><button id="next" aria-label="下個月">›</button></div>
 <div id="cal"></div>
@@ -144,7 +237,15 @@ li.empty{display:block;text-align:center;color:var(--mute);padding:26px}li.empty
 <form id="fu"><input class="grow" id="uv" type="number" step="any" placeholder="數值" aria-label="數值"><select id="uk" aria-label="換算方式"></select></form>
 <p id="ur" class="sum"></p>
 </section>
+<section id="ai" hidden><h1>快速指令</h1><p>這裡不是真正的 AI，只會辨識固定指令，資料不會送給任何模型。</p><ul><li><div>導航到 台北101</div></li><li><div>記帳 飲食 120</div></li><li><div>待辦 買牛奶</div></li><li><div>筆記 今天的想法</div></li></ul><form id="ask2"><input class="grow" id="askq2" placeholder="輸入指令" aria-label="指令"><button class="go">執行</button><button type="button" id="mic">🎤 語音輸入</button></form></section>
+<section id="navi" hidden><div id="map"></div><div id="campop" hidden></div>
+<div id="ntop"><form id="dest"><input class="grow" id="dq" placeholder="搜尋地名、地址或 緯度,經度" aria-label="目的地"><button>搜尋</button></form><ul id="res"></ul><div id="turn" hidden><b id="tdist"></b><span id="ttext"></span></div></div>
+<div id="nbot"><p id="ninfo">搜尋目的地開始規劃</p><div id="meter"><b id="spd2">—</b><span>km/h</span><i id="lim" hidden></i></div><p id="nstat"></p><p id="rwx"></p><div class="pick" id="modes"><button data-m="car" aria-pressed="true">汽車</button><button data-m="bike">自行車</button><button data-m="foot">步行</button></div><div class="pick" id="vrow"><button id="via">加途經點</button><button id="vclr">清除路線</button></div><div class="pick"><button id="start" hidden>開始導航</button><button id="pause" hidden>暫停</button><button id="end" hidden>結束</button><button id="locate">定位</button><button id="voice">語音開</button></div></div></section>
 <section id="backup" hidden>
+<h1>外觀</h1><button id="theme">切換深色／淺色</button>
+<h1>隱私與資料來源</h1><p><small>紀錄存在這支手機的瀏覽器。查天氣、地圖、路線、地名時，座標或搜尋字會送到該服務。來源：Open-Meteo、ExchangeRate-API、OpenStreetMap、Nominatim、FOSSGIS OSRM、政府資料開放平臺。</small></p><button id="wipe">清除全部資料</button>
+<h1>你的名字</h1><input id="uname" placeholder="顯示在首頁問候" aria-label="你的名字">
+<h1>常用功能順序</h1><p><small>點一下，移到最前面。</small></p><div class="pick" id="order"></div><h1>測速提醒距離</h1><select id="range" aria-label="提醒距離"><option value="300">300 公尺</option><option value="500">500 公尺</option><option value="800">800 公尺</option></select>
 <h1>首頁顯示</h1>
 <div id="custom"></div>
 <h1>備份</h1>
@@ -155,8 +256,9 @@ li.empty{display:block;text-align:center;color:var(--mute);padding:26px}li.empty
 </main>
 <div id="toast" role="status" hidden><span></span><button>復原</button></div>
 <div id="hud" hidden><div id="sign"></div><p id="hv">—</p><p>km/h</p><p id="hd">定位中</p><div id="bar"><i></i></div><button id="hx">結束提醒</button><p><small>請固定手機，保持螢幕開啟</small></p></div>
+<p id="offline" role="status" hidden>目前沒有網路：地圖、路線與天氣無法更新</p>
 <nav>
-<button data-v="todo" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>待辦</button><button data-v="money"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>記帳</button><button data-v="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg>筆記</button><button data-v="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>健康</button><button data-v="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg>工具</button><button data-v="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h13l-4-4M17 15H4l4 4"/></svg>備份</button>
+<button data-v="todo" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg>待辦</button><button data-v="navi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>導航</button><button data-v="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg>AI</button><button data-v="money"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>記帳</button><button data-v="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg>筆記</button><button data-v="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>健康</button><button data-v="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></svg>工具</button><button data-v="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h13l-4-4M17 15H4l4 4"/></svg>備份</button>
 </nav>
 <script>
 const $=id=>document.getElementById(id),KEY='pocket-v1';
@@ -198,7 +300,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.query
 $('ex').onclick=()=>{$('bk').value=JSON.stringify(data);$('bk').select()};
 $('im').onclick=()=>{try{const d=JSON.parse($('bk').value);if(!valid(d)||!d.m.every(x=>typeof x.date==='string'&&typeof x.amt==='number'))throw 0;data=fix(d);save();draw();$('msg').textContent='已還原。'}catch(e){$('msg').textContent='這段文字不是完整的備份，請重新複製貼上。'}};
 document.querySelectorAll('[data-go]').forEach(t=>t.onclick=()=>{document.querySelector('nav [data-v='+t.dataset.go+']').click();$(t.dataset.go).scrollIntoView()});
-function fix(d){d.r=Array.isArray(d.r)?d.r.filter(x=>x&&typeof x.amt==="number"):[];d.c=Array.isArray(d.c)?d.c.filter(x=>x&&typeof x.q==='string'):[];d.a=Array.isArray(d.a)?d.a.filter(x=>x&&typeof x.date==='string'):[];d.k=Array.isArray(d.k)?d.k.filter(x=>x&&typeof x.date==='string'):[];d.w=d.w&&Array.isArray(d.w.done)?d.w:{lv:0,done:[]};d.p=Array.isArray(d.p)?d.p.filter(x=>x&&typeof x.start==='string'):[];d.e=Array.isArray(d.e)?d.e.filter(x=>x&&typeof x.date==='string'):[];d.h=Array.isArray(d.h)?d.h.filter(x=>x&&Array.isArray(x.days)):[];return d}
+function fix(d){d.x=Array.isArray(d.x)?d.x.filter(x=>x&&typeof x.text==='string'):[];d.g=Array.isArray(d.g)?d.g.filter(x=>x&&Array.isArray(x.pts)):[];d.r=Array.isArray(d.r)?d.r.filter(x=>x&&typeof x.amt==="number"):[];d.c=Array.isArray(d.c)?d.c.filter(x=>x&&typeof x.q==='string'):[];d.a=Array.isArray(d.a)?d.a.filter(x=>x&&typeof x.date==='string'):[];d.k=Array.isArray(d.k)?d.k.filter(x=>x&&typeof x.date==='string'):[];d.w=d.w&&Array.isArray(d.w.done)?d.w:{lv:0,done:[]};d.p=Array.isArray(d.p)?d.p.filter(x=>x&&typeof x.start==='string'):[];d.e=Array.isArray(d.e)?d.e.filter(x=>x&&typeof x.date==='string'):[];d.h=Array.isArray(d.h)?d.h.filter(x=>x&&Array.isArray(x.days)):[];return d}
 let view=new Date();view.setDate(1);
 const DAY=864e5,iso=t=>new Date(t).toISOString().slice(0,10),md=t=>+iso(t).slice(5,7)+'/'+ +iso(t).slice(8);
 function drawPeriod(){
@@ -228,6 +330,8 @@ function drawStudy(){
 }
 function drawTools(){
   drawStudy();
+  drawExtra();
+  if(window.IC&&$('donut')){$('chart').before($('donut'));polish();drawSummary();window.drawMoney&&extra()}
   drawToday();
   drawRec();
   drawHealth();
@@ -288,7 +392,7 @@ function shrink(){
 ['pic','pw','pt'].forEach(i=>$(i).onchange=shrink);
 let cams=[],watch=null,lock=null,audio=null;const near=new Set();
 try{cams=JSON.parse(localStorage.getItem('cams'))||[]}catch(e){}
-const count=()=>$('camn').textContent=cams.length?'已載入 '+cams.length+' 個點位':'先下載 CSV，再從下面匯入一次。';count();
+const count=()=>$('camn').textContent=cams.length?'已載入 '+cams.length+' 個點位（匯入日期 '+(localStorage.getItem('camdate')||'不明')+'）':'先下載 CSV，再從下面匯入一次。';count();
 function csv(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'){r.push(c.replace(/\r$/,''));rows.push(r);r=[];c=''}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
 $('camf').onchange=async()=>{
   const f=$('camf').files[0];if(!f)return;const buf=await f.arrayBuffer();let t;
@@ -297,7 +401,7 @@ $('camf').onchange=async()=>{
   const lo=col('longitude','經度'),la=col('latitude','緯度'),lim=col('limit','速限'),ad=col('address','地址','地點');
   const list=lo<0||la<0?[]:rows.slice(1).map(r=>[+r[la],+r[lo],r[lim]||'',r[ad]||'']).filter(c=>c[0]>21&&c[0]<27&&c[1]>117&&c[1]<123);
   if(!list.length){$('camn').textContent='這個檔案找不到經緯度，請確認是測速執法設置點 CSV。';return}
-  cams=list;near.clear();count();try{localStorage.setItem('cams',JSON.stringify(cams))}catch(e){$('camn').textContent+='（手機空間不足，下次需重新匯入）'}
+  cams=[...new Map(list.map(c=>[c[0].toFixed(5)+','+c[1].toFixed(5)+c[2],c])).values()];try{localStorage.setItem('camdate',day())}catch(e){}near.clear();count();try{localStorage.setItem('cams',JSON.stringify(cams))}catch(e){$('camn').textContent+='（手機空間不足，下次需重新匯入）'}
 };
 const meters=(a,b,c,d)=>{const k=Math.PI/180,x=Math.sin((c-a)*k/2)**2+Math.cos(a*k)*Math.cos(c*k)*Math.sin((d-b)*k/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
 function alarm(text){
@@ -354,7 +458,63 @@ $('gear').onclick=()=>document.querySelector('nav [data-v=backup]').click();
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{$('td').value=iso(Date.parse(day())+b.dataset.d*DAY)});
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{$('ma').value=b.dataset.a});
 {const h=new Date().getHours();$('hello').textContent=(h<5?'夜深了':h<11?'早安':h<18?'午安':'晚安')+'，今天也順順的';}
-makeMenu('tools','工具',[['出門與生活',['天氣與匯率','交通與地圖','生活捷徑','測速照相提醒']],['時間管理',['行事曆與倒數日','番茄鐘','習慣追蹤']],['計算換算',['計算機','單位換算']],['學習',['單字卡','作業清單']],['圖片',['圖片壓縮與轉檔']]]);
+data.x=data.x||[];data.g=data.g||[];
+$('via').onclick=()=>{if(!dest){stat('先搜尋一個地點，再按加途經點。');return}vias.push(dest);dest=null;route=null;$('start').hidden=true;$('dq').value='';$('dq').focus();stat('已加 '+vias.length+' 個途經點，請搜尋下一站')};
+$('vclr').onclick=()=>{vias=[];dest=null;route=null;reqNo++;if(line){line.remove();line=null}$('start').hidden=true;$('res').replaceChildren();$('dq').value='';$('ninfo').textContent='搜尋目的地開始規劃';stat('')};
+function save_file(name,text){const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/gpx+xml'}));a.download=name;a.click()}
+const length=pts=>pts.reduce((n,p,i)=>i?n+meters(pts[i-1][0],pts[i-1][1],p[0],p[1]):0,0);
+function drawExtra(){
+  fill('lx',data.x.map(x=>{const li=row('x',x,x.text,x.kind+(x.done?'・完成':''));if(x.done)li.className='done';li.firstChild.onclick=()=>{if(x.kind==='地點'){openTab('navi');$('dq').value=x.text;$('dest').requestSubmit()}else{x.done=!x.done;save();draw()}};return li}),'點一下項目可打勾；地點會直接導航。');
+  fill('lg',[...data.g].reverse().map(x=>{const li=row('g',x,x.km+' 公里',x.date+(x.sec?'・'+Math.round(x.sec/60)+' 分・均速 '+(x.km/x.sec*3600).toFixed(1)+'・最高 '+x.max+' km/h':'・匯入')),b=el('button','GPX','del');
+    b.onclick=()=>save_file('ride-'+x.date+'.gpx','<?xml version="1.0"?><gpx version="1.1" creator="yishouzhang" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>'+x.pts.map(p=>'<trkpt lat="'+p[0]+'" lon="'+p[1]+'"/>').join('')+'</trkseg></trk></gpx>');li.append(b);return li}),'還沒有騎乘紀錄。');
+  const month=day().slice(0,7),sum={};data.m.filter(x=>x.sign<0&&x.date.startsWith(month)).forEach(x=>sum[x.cat]=(sum[x.cat]||0)+x.amt);
+  const total=Object.values(sum).reduce((a,b)=>a+b,0),bud=+read('budget')||0;$('bud').value=bud||'';
+  $('budr').textContent=bud?(total>bud?'超出預算 '+(total-bud).toLocaleString():'預算剩 '+(bud-total).toLocaleString()):'';
+  $('chart').replaceChildren(...Object.entries(sum).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{const d=el('div',k+' '+v.toLocaleString()+'（'+Math.round(v/total*100)+'%）'),i=el('i');i.style.cssText='display:block;height:8px;border-radius:9px;margin:2px 0 10px;background:#7357f6;width:'+v/total*100+'%';d.append(i);return d}));
+}
+$('bud').onchange=()=>{write('budget',$('bud').value);drawExtra()};
+$('fli').onsubmit=e=>{e.preventDefault();const t=$('xt').value.trim();if(!t)return;data.x.push({kind:$('xk').value,text:t});$('xt').value='';save();draw()};
+let ride=null;
+$('rgo').onclick=()=>{if(ride)return;const r=ride={pts:[],m:0,max:0,t:Date.now()};awake();$('rstat').textContent='定位中';
+  r.id=navigator.geolocation.watchPosition(p=>{const {latitude:a,longitude:b,accuracy,speed}=p.coords;if(accuracy>30)return;const l=r.pts[r.pts.length-1];if(l){const d=meters(l[0],l[1],a,b);if(d<5)return;r.m+=d}r.pts.push([+a.toFixed(5),+b.toFixed(5)]);if(speed>0)r.max=Math.max(r.max,Math.round(speed*3.6));$('rstat').textContent='記錄中 '+(r.m/1000).toFixed(2)+' 公里'},()=>$('rstat').textContent='定位失敗，請確認權限',{enableHighAccuracy:true})};
+$('rstop').onclick=()=>{if(!ride)return;navigator.geolocation.clearWatch(ride.id);if(ride.pts.length>1){data.g.push({date:day(),km:+(ride.m/1000).toFixed(2),sec:Math.round((Date.now()-ride.t)/1000),max:ride.max,pts:ride.pts});save();draw();$('rstat').textContent='已儲存'}else $('rstat').textContent='移動距離太短，未儲存';ride=null};
+$('gpx').onchange=async()=>{const f=$('gpx').files[0];if(!f)return;const x=new DOMParser().parseFromString(await f.text(),'text/xml'),pts=[...x.getElementsByTagName('trkpt')].map(n=>[+n.getAttribute('lat'),+n.getAttribute('lon')]);
+  if(pts.length<2){$('rstat').textContent='檔案裡沒有軌跡';return}data.g.push({date:day(),km:+(length(pts)/1000).toFixed(2),pts});save();draw()};
+$('fcgo').onclick=async()=>{const [la,lo]=$('city').value.split(',');fill('fcl',[],'讀取中');
+  try{const w=await get('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&timezone=Asia%2FTaipei&current=relative_humidity_2m,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability&forecast_hours=12&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&forecast_days=7');
+    const c=w.current,d=w.daily,h=w.hourly;
+    fill('fcl',[el('li','濕度 '+c.relative_humidity_2m+'%，風速 '+c.wind_speed_10m+' km/h，風向 '+'北,東北,東,東南,南,西南,西,西北'.split(',')[Math.round(c.wind_direction_10m/45)%8]+'\n日出 '+d.sunrise[0].slice(11)+'，日落 '+d.sunset[0].slice(11)),
+      el('li',h.time.map((t,i)=>t.slice(11)+'　'+Math.round(h.temperature_2m[i])+'°　雨 '+h.precipitation_probability[i]+'%').join('\n')),
+      ...d.time.map((t,i)=>el('li',t.slice(5)+'　'+Math.round(d.temperature_2m_min[i])+'–'+Math.round(d.temperature_2m_max[i])+'°　雨 '+d.precipitation_probability_max[i]+'%'))],'');
+    $('fcl').querySelectorAll('li').forEach(li=>li.style.whiteSpace='pre-line');
+  }catch(e){fill('fcl',[],'讀不到天氣，請確認網路。')}};
+$('fqr').onsubmit=e=>{e.preventDefault();$('qrbox').replaceChildren();if(!window.QRCode){$('qrbox').textContent='需要網路載入元件。';return}try{new QRCode($('qrbox'),{text:$('qrt').value,width:220,height:220})}catch(x){$('qrbox').textContent='文字太長。'}};
+$('qrs').onchange=()=>{const f=$('qrs').files[0];if(!f||!window.jsQR)return;const img=new Image();img.onload=()=>{const k=Math.min(1,1200/Math.max(img.width,img.height)),c=el('canvas');c.width=img.width*k;c.height=img.height*k;const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);const q=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);$('qrr').textContent=q?q.data:'沒讀到 QR Code，請靠近重拍。';URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
+let swT=null,swSum=0,swFrom=0;const swShow=()=>$('sw').textContent=((swSum+(swT?Date.now()-swFrom:0))/1000).toFixed(1)+' 秒';
+$('swgo').onclick=()=>{if(swT){clearInterval(swT);swSum+=Date.now()-swFrom;swT=null}else{swFrom=Date.now();swT=setInterval(swShow,100)}swShow()};
+$('swz').onclick=()=>{clearInterval(swT);swT=null;swSum=0;swShow()};
+const rand=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+$('pwgo').onclick=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';$('pwr').textContent=Array.from({length:16},()=>c[rand(c.length)]).join('')};
+$('fd').onsubmit=e=>{e.preventDefault();const a=$('dl').value.trim().split(/\s+/);$('dr').textContent=a[rand(a.length)]};
+const clocks=()=>fill('wc',[['台北','Asia/Taipei'],['東京','Asia/Tokyo'],['倫敦','Europe/London'],['紐約','America/New_York'],['洛杉磯','America/Los_Angeles']].map(([n,z])=>el('li',n+'　'+new Date().toLocaleString('zh-TW',{timeZone:z,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))),'');clocks();setInterval(clocks,30000);
+async function routeWeather(pts){$('rwx').textContent='';try{const at=[pts[Math.floor(pts.length/2)],pts[pts.length-1]],out=[];
+  for(const p of at){const w=await get('https://api.open-meteo.com/v1/forecast?latitude='+p[0].toFixed(3)+'&longitude='+p[1].toFixed(3)+'&current=temperature_2m&hourly=precipitation_probability&forecast_hours=1');out.push(Math.round(w.current.temperature_2m)+'° 雨 '+w.hourly.precipitation_probability[0]+'%')}
+  $('rwx').textContent='目前天氣｜中途 '+out[0]+'｜終點 '+out[1]}catch(e){}}
+const net=()=>$('offline').hidden=navigator.onLine;addEventListener('online',net);addEventListener('offline',net);net();
+try{document.documentElement.classList.toggle('light',localStorage.getItem('theme')==='light')}catch(e){}
+$('theme').onclick=()=>write('theme',document.documentElement.classList.toggle('light')?'light':'dark');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;$('mic').hidden=!SR;
+$('mic').onclick=()=>{const r=new SR();r.lang='zh-TW';r.onresult=e=>$('askq2').value=e.results[0][0].transcript;r.onerror=()=>toast('語音輸入無法使用');r.start()};
+let alarmAt=null;
+$('fal').onsubmit=e=>{e.preventDefault();const [h,m]=$('alt').value.split(':'),d=new Date();d.setHours(+h,+m,0,0);if(d<=Date.now())d.setDate(d.getDate()+1);alarmAt=+d;const A=window.AudioContext||window.webkitAudioContext;if(A){audio=audio||new A();audio.resume()}awake();$('als').textContent='已設定 '+$('alt').value};
+$('alx').onclick=()=>{alarmAt=null;$('als').textContent='已取消'};
+setInterval(()=>{if(alarmAt&&Date.now()>=alarmAt){alarmAt=null;$('als').textContent='時間到';alarm('時間到');toast('鬧鐘時間到')}},1000);
+$('tz').onchange=()=>{const t=new Date($('tz').value+':00+08:00');if(isNaN(t))return;fill('tzl',[['東京','Asia/Tokyo'],['倫敦','Europe/London'],['巴黎','Europe/Paris'],['紐約','America/New_York'],['洛杉磯','America/Los_Angeles']].map(([n,z])=>el('li',n+'　'+t.toLocaleString('zh-TW',{timeZone:z,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))),'')};
+$('fpost').onsubmit=e=>{e.preventDefault();const a=$('pt1').value.trim(),b=$('pt2').value.trim();$('pout2').value='✨ '+a+'\n\n'+b+'\n\n你也喜歡嗎？留言告訴我 👇\n#'+a.replace(/\s/g,'')+' #生活紀錄'};
+$('sumgo').onclick=()=>{const list=$('sumin').value.match(/[^。！？!?\n]+[。！？!?]?/g)||[],freq={};list.forEach(t=>[...t].forEach(c=>{if(/[\u4e00-\u9fff]/.test(c))freq[c]=(freq[c]||0)+1}));
+  const score=t=>[...t].reduce((n,c)=>n+(freq[c]||0),0)/Math.max(10,t.length),top=new Set([...list].sort((a,b)=>score(b)-score(a)).slice(0,3));$('sumout').textContent=list.filter(t=>top.has(t)).map(t=>'・'+t.trim()).join('\n')||'請先貼上文章。'};
+$('cj').onchange=async()=>{const f=$('cj').files[0];if(!f)return;const t=await f.text();try{$('cjo').textContent=(/\.json$/i.test(f.name)?JSON.stringify(JSON.parse(t),null,2):csv(t).slice(0,100).map(r=>r.join(' | ')).join('\n')).slice(0,5000)}catch(e){$('cjo').textContent='檔案格式有誤。'}};
+makeMenu('tools','工具',[['出門與生活',['天氣與匯率','交通與地圖','生活捷徑','測速照相提醒']],['手機',['裝置監控']],['運動與清單',['詳細天氣','騎乘紀錄','清單與收藏']],['小工具',['QR Code','秒錶','密碼與抽籤','世界時鐘','鬧鐘','時區換算']],['創作與檔案',['貼文草稿','文章重點擷取','CSV 與 JSON']],['時間管理',['行事曆與倒數日','番茄鐘','習慣追蹤']],['計算換算',['計算機','單位換算']],['學習',['單字卡','作業清單']],['圖片',['圖片壓縮與轉檔']]]);
 makeMenu('health','健康',[['身體紀錄',['健康紀錄','經期紀錄']],['運動',['本週運動計畫']]]);
 const icons={'測速照相提醒':'📸','天氣與匯率':'🌤️','交通與地圖':'🚆','生活捷徑':'🚀','行事曆與倒數日':'📅','番茄鐘':'🍅','習慣追蹤':'✅','計算機':'🧮','單位換算':'📏','單字卡':'📚','作業清單':'✏️','圖片壓縮與轉檔':'🖼️','健康紀錄':'💓','經期紀錄':'🌸','本週運動計畫':'🏃'};
 document.querySelectorAll('.menu div button').forEach(b=>b.prepend(el('span',icons[b.textContent]||'')));
@@ -369,7 +529,7 @@ const chips=el('div');chips.id='chips';$('mc').hidden=true;
 [...$('mc').options].forEach(o=>{const b=el('button',o.value);b.type='button';b.setAttribute('aria-pressed',o.value===$('mc').value);
   b.onclick=()=>{$('mc').value=o.value;$('mk').value=o.value==='薪水'?'1':'-1';[...chips.children].forEach(c=>c.setAttribute('aria-pressed',c===b));$('ma').focus()};chips.append(b)});
 $('mc').after(chips);
-const sky=c=>c===0?'☀️ 晴':c<4?'⛅ 多雲':c<50?'🌫️ 霧':c<70||(c>=80&&c<83)?'🌧️ 雨':c>=95?'⛈️ 雷雨':'❄️ 雪';
+const sky=c=>c===0?'晴':c<4?'多雲':c<50?'霧':c<70||(c>=80&&c<83)?'雨':c>=95?'雷雨':'雪';
 const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
 const stamp=()=>new Date().toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 function keep(id,text){$(id).textContent=text;try{localStorage.setItem('live-'+id,text)}catch(e){}}
@@ -381,7 +541,7 @@ async function weather(){
   try{const w=await get('https://api.open-meteo.com/v1/forecast?'+q+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1');
     let air='—';try{air=(await get('https://air-quality-api.open-meteo.com/v1/air-quality?'+q+'&current=us_aqi')).current.us_aqi}catch(e){}
     if($('county').value+$('city').selectedOptions[0].text!==name)return;
-    keep('wx',name+' '+sky(w.current.weather_code)+' '+Math.round(w.current.temperature_2m)+'°\n高 '+Math.round(w.daily.temperature_2m_max[0])+'° 低 '+Math.round(w.daily.temperature_2m_min[0])+'°，降雨 '+w.daily.precipitation_probability_max[0]+'%\n空氣品質（美國 AQI）'+air+'\n更新 '+stamp());
+    keep('wx',Math.round(w.current.temperature_2m)+'°C  '+sky(w.current.weather_code)+'\n'+name+'・降雨 '+w.daily.precipitation_probability_max[0]+'%\n高 '+Math.round(w.daily.temperature_2m_max[0])+'° 低 '+Math.round(w.daily.temperature_2m_min[0])+'°・AQI '+air+'・'+stamp());
   }catch(e){miss('wx')}
 }
 async function rates(){
@@ -407,7 +567,7 @@ function drawRec(){fill('lr',data.r.map(x=>row('r',x,x.name+'　'+x.amt.toLocale
 function search(){
   const k=$('q').value.trim().toLowerCase();
   if(!k){$('found').replaceChildren();return}
-  const all=[...data.t.map(x=>['待辦',x.text,'todo']),...data.m.map(x=>['帳目',x.date+' '+x.cat+' '+x.amt+' '+(x.memo||''),'money']),...data.n.map(x=>['筆記',x.text,'note'])].filter(a=>a[1].toLowerCase().includes(k)).slice(0,20);
+  const all=[...data.t.map(x=>['待辦',x.text,'todo']),...data.m.map(x=>['帳目',x.date+' '+x.cat+' '+x.amt+' '+(x.memo||''),'money']),...data.n.map(x=>['筆記',x.text,'note']),...(data.x||[]).map(x=>[x.kind,x.text,'tools'])].filter(a=>a[1].toLowerCase().includes(k)).slice(0,20);
   fill('found',all.map(([t,text,v])=>{const li=el('li'),b=el('div',text);b.append(el('small',t));li.append(b);li.onclick=()=>{$('q').value='';search();document.querySelector('nav [data-v='+v+']').click();$(v).scrollIntoView()};return li}),'找不到符合的內容。');
 }
 const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}},write=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -425,7 +585,196 @@ $('ex').addEventListener('click',()=>{write('backed',Date.now());remind()});
 $('q').oninput=search;
 $('fr').onsubmit=e=>{e.preventDefault();const name=$('rn').value.trim(),amt=+$('ra').value,dom=+$('rd').value;if(!name||!(amt>0)||!(dom>=1&&dom<=31))return;data.r.push({name,amt,dom});e.target.reset();autoPay();save();draw()};
 autoPay();applyHome();remind();
-draw();
+// 首頁與快速指令
+const MAIN={navi:['nav','導航'],cal:['cal','行事曆'],sport:['run','運動紀錄'],money:['wallet','記帳'],sky:['cloud','天氣資訊'],more:['grid','更多功能']};
+let ord=Object.keys(MAIN);try{const o=JSON.parse(localStorage.getItem('order'));if(o&&o.length===6&&o.every(k=>MAIN[k]))ord=o}catch(e){}
+const openTab=v=>document.querySelector('nav [data-v='+v+']').click();
+const openMain=k=>k==='cal'?go('tools','行事曆與倒數日'):k==='sport'?go('tools','騎乘紀錄'):k==='sky'?go('tools','詳細天氣'):openTab(k==='more'?'tools':k);
+function drawMain(){
+  $('main4').replaceChildren(...ord.map(k=>{const b=el('button',MAIN[k][1]);b.type='button';b.insertAdjacentHTML('afterbegin',ic(MAIN[k][0]));b.append(el('small',sub(k)));b.onclick=()=>openMain(k);return b}));
+  $('order').replaceChildren(...ord.map(k=>{const b=el('button',MAIN[k][1]);b.onclick=()=>{ord=[k,...ord.filter(x=>x!==k)];try{localStorage.setItem('order',JSON.stringify(ord))}catch(e){}drawMain()};return b}));
+}
+function command(t){
+  t=t.trim();let m;if(!t)return;
+  if(m=t.match(/^(?:導航到|導航|去)\s*(.+)/)){openTab('navi');$('dq').value=m[1];$('dest').requestSubmit()}
+  else if(m=t.match(/^記帳\s*(\S*?)\s*(\d+(?:\.\d+)?)$/)){const c=[...$('mc').options].some(o=>o.value===m[1])?m[1]:'其他';data.m.push({sign:c==='薪水'?1:-1,amt:+m[2],cat:c,memo:c==='其他'?m[1]:'',date:day()});save();draw();toast('已記帳 '+c+' '+m[2])}
+  else if(m=t.match(/^(待辦|筆記)\s*(.+)/)){if(m[1]==='待辦')data.t.push({text:m[2],due:'',done:false});else data.n.push({text:m[2],date:day()});save();draw();toast('已新增'+m[1])}
+  else toast('看不懂這個指令，請看 AI 頁的範例');
+}
+['ask','ask2'].forEach((id,i)=>$(id).onsubmit=e=>{e.preventDefault();const input=$(i?'askq2':'askq');command(input.value);input.value=''});
+// 導航
+let map,me,line,camLayer,pos=null,dest=null,route=null,mode='car',navId=null,paused=false,voice=true,off=0,lastRoute=0,started=0,moved=0,last=null,saidTurn=-1,reqNo=0;
+let vias=[];
+let range=500;try{range=+localStorage.getItem('range')||500}catch(e){}$('range').value=range;
+$('range').onchange=()=>{range=+$('range').value;try{localStorage.setItem('range',range)}catch(e){}};
+const say=t=>{if(voice)alarm(t)},stat=t=>$('nstat').textContent=t,km=m=>m<1000?Math.round(m/10)*10+' 公尺':(m/1000).toFixed(1)+' 公里';
+function initMap(){
+  if(map){setTimeout(()=>map.invalidateSize(),50);return true}
+  if(!window.L){stat('地圖載入失敗，請連上網路後重新打開。');return false}
+  map=L.map('map',{zoomControl:false}).setView([23.7,121],8);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap 貢獻者｜路線 FOSSGIS OSRM'}).addTo(map);
+  map.attributionControl.setPosition('topright');
+  camLayer=L.layerGroup().addTo(map);map.on('moveend',showCams);return true;
+}
+function showCams(){camLayer.clearLayers();if(map.getZoom()<13)return;const b=map.getBounds();cams.filter(c=>b.contains([c[0],c[1]])).forEach(c=>L.circleMarker([c[0],c[1]],{radius:7,color:'#ff4d5a'}).bindTooltip('測速'+(c[2]?' '+c[2]:'')).addTo(camLayer))}
+function mark(p){pos=[p.coords.latitude,p.coords.longitude];if(!me)me=L.circleMarker(pos,{radius:9,color:'#fff',fillColor:'#2f7bff',fillOpacity:1}).addTo(map);else me.setLatLng(pos)}
+const locate=()=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(p=>{mark(p);ok()},no,{enableHighAccuracy:true,timeout:15000}));
+$('locate').onclick=async()=>{if(!initMap())return;try{await locate();map.setView(pos,16);stat('')}catch(e){stat('無法定位，請確認定位權限。')}};
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.v==='navi'&&initMap()){if(!pos)$('locate').click();if(!cams.length)stat('尚未匯入測速資料：工具 → 測速照相提醒')}}));
+$('dest').onsubmit=async e=>{
+  e.preventDefault();const q=$('dq').value.trim();if(!q||!initMap())return;
+  const c=q.match(/^(-?\d+(?:\.\d+)?)\s*[,，]\s*(-?\d+(?:\.\d+)?)$/);
+  if(c)return choose([+c[1],+c[2]]);
+  stat('搜尋中');
+  try{const list=await get('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=tw&accept-language=zh-TW&q='+encodeURIComponent(q));
+    stat(list.length?'請選擇目的地':'找不到，請換個地名或輸入完整地址。');
+    $('res').replaceChildren(...list.map(r=>{const li=el('li'),d=el('div',r.display_name);li.append(d);li.onclick=()=>choose([+r.lat,+r.lon]);return li}));
+  }catch(x){stat('搜尋服務暫時無法使用。')}
+};
+function choose(d){dest=d;$('res').replaceChildren();document.activeElement.blur();plan()}
+async function plan(){
+  if(!dest)return;const n=++reqNo;route=null;$('start').hidden=true;if(line){line.remove();line=null}
+  stat('規劃路線中');lastRoute=Date.now();
+  try{if(!pos)await locate()}catch(e){stat('需要目前位置才能規劃路線。');return}
+  try{const j=await get('https://routing.openstreetmap.de/routed-'+mode+'/route/v1/driving/'+pos[1]+','+pos[0]+';'+vias.map(v=>v[1]+','+v[0]+';').join('')+dest[1]+','+dest[0]+'?overview=full&geometries=geojson&steps=true');
+    if(n!==reqNo)return;const r=j.routes[0],pts=r.geometry.coordinates.map(c=>[c[1],c[0]]),cum=[0];
+    for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+meters(...pts[i-1],...pts[i]));
+    let k=0;const steps=r.legs.flatMap((l,n)=>l.steps.map(st=>n<r.legs.length-1&&st.maneuver.type==='arrive'?{...st,via:1}:st)).map(st=>{const [lo,la]=st.maneuver.location;let best=k,m=1e9;for(let i=k;i<pts.length;i++){const d=meters(la,lo,...pts[i]);if(d<m){m=d;best=i}if(m<1)break}k=best;return{at:cum[best],text:words(st)}});
+    route={pts,cum,steps,total:cum[cum.length-1],time:r.duration};saidTurn=-1;off=0;
+    line=L.polyline(pts,{color:'#6d5cff',weight:7}).addTo(map);
+    if(navId===null){routeWeather(pts);map.fitBounds(line.getBounds(),{paddingTopLeft:[30,90],paddingBottomRight:[30,260]});$('start').hidden=false}
+    $('ninfo').textContent=km(r.distance)+'，約 '+Math.ceil(r.duration/60)+' 分鐘（未含即時路況）';stat('');
+  }catch(x){if(n===reqNo)stat('路線服務暫時無法使用，請稍後再試。')}
+}
+function words(s){
+  const t=s.maneuver.type,m=s.maneuver.modifier||'',name=s.name?' '+s.name:'';
+  if(s.via)return '抵達途經點';
+  if(t==='arrive')return '抵達目的地';
+  if(t.includes('roundabout')||t==='rotary')return '進入圓環'+(s.maneuver.exit?'，第 '+s.maneuver.exit+' 出口':'')+name;
+  const d={left:'左轉',right:'右轉','slight left':'靠左','slight right':'靠右','sharp left':'向左急轉','sharp right':'向右急轉',uturn:'迴轉',straight:'直行'}[m]||'直行';
+  return d+name;
+}
+$('modes').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('modes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));plan()});
+$('voice').onclick=()=>{voice=!voice;$('voice').textContent=voice?'語音開':'語音關';if(!voice&&window.speechSynthesis)speechSynthesis.cancel()};
+function nearest(p){
+  let best={d:1e9,s:0};const kx=111320*Math.cos(p[0]*Math.PI/180),ky=110540;
+  for(let i=1;i<route.pts.length;i++){const a=route.pts[i-1],b=route.pts[i],ax=(a[1]-p[1])*kx,ay=(a[0]-p[0])*ky,dx=(b[1]-a[1])*kx,dy=(b[0]-a[0])*ky,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(ax+t*dx,ay+t*dy);
+    if(d<best.d)best={d,s:route.cum[i-1]+t*(route.cum[i]-route.cum[i-1])}}
+  return best;
+}
+function update(p){
+  mark(p);vias=vias.filter(v=>meters(...pos,...v)>60);const {accuracy,speed,heading}=p.coords,kmh=speed>=0&&speed!==null?Math.round(speed*3.6)+' km/h':'速度 —';
+  $('spd2').textContent=speed>=0&&speed!==null?Math.round(speed*3.6):'—';
+  if(paused)return;
+  map.setView(pos,17,{animate:false});
+  if(accuracy>50){stat('GPS 不準（±'+Math.round(accuracy)+' 公尺），暫停距離判斷與測速提醒');return}
+  if(last)moved+=meters(...last,...pos);last=pos;
+  if(!route){stat(kmh+'｜重新規劃中');return}
+  const n=nearest(pos),left=route.total-n.s;
+  off=n.d>50?off+1:0;if(off>=3&&Date.now()-lastRoute>15000){say('已偏離路線，重新規劃');plan();return}
+  const i=route.steps.findIndex(s=>s.at>n.s+10),st=route.steps[i<0?route.steps.length-1:i],d=Math.max(0,st.at-n.s);
+  $('tdist').textContent=km(d);$('ttext').textContent=st.text;
+  if(d<150&&saidTurn!==i){saidTurn=i;say(km(d)+'後'+st.text)}
+  const eta=new Date(Date.now()+route.time*left/route.total*1000);
+  $('ninfo').textContent='剩餘 '+km(left)+'｜預計 '+eta.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+' 抵達';
+  let cam=null,min=range;
+  cams.forEach((c,j)=>{const m=meters(...pos,c[0],c[1]);if(m>range+300)near.delete(j);if(m<min&&ahead(...pos,c,heading,speed)){const q=nearest([c[0],c[1]]);if(q.d<40&&q.s>n.s){min=m;cam=c;if(!near.has(j)){near.add(j);say('前方有測速執法設置點，請注意速限'+(c[2]?c[2]:''))}}}});
+  const lv=cam&&parseInt(cam[2]);$('lim').hidden=!lv;$('lim').textContent=lv||'';
+  $('campop').hidden=!cam;if(cam)$('campop').textContent='測速照相\n距離 '+Math.round(min)+' m';
+  stat((cam?'測速 '+Math.round(min)+' 公尺'+(cam[2]?'，速限 '+cam[2]:''):cams.length?'':'｜未匯入測速資料'));
+  if(left<30&&n.d<50){say('已抵達目的地');finish()}
+}
+function driving(on){$('campop').hidden=true;$('lim').hidden=true;$('vrow').hidden=on;document.body.classList.toggle('driving',on);$('dest').hidden=on;$('modes').hidden=on;$('turn').hidden=!on;$('pause').hidden=$('end').hidden=!on;$('start').hidden=on}
+$('start').onclick=()=>{
+  if(!route)return;stopCam('');paused=false;$('pause').textContent='暫停';moved=0;last=null;started=Date.now();near.clear();driving(true);
+  const A=window.AudioContext||window.webkitAudioContext;if(A){audio=audio||new A();audio.resume()}say('開始導航');awake();
+  navId=navigator.geolocation.watchPosition(update,()=>stat('定位中斷，暫停提醒'),{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+};
+$('pause').onclick=()=>{paused=!paused;last=null;$('pause').textContent=paused?'繼續':'暫停';if(paused)stat('已暫停，不會提醒')};
+function finish(){
+  navigator.geolocation.clearWatch(navId);navId=null;if(lock)lock.release().catch(()=>{});lock=null;near.clear();driving(false);$('start').hidden=true;
+  $('ninfo').textContent='行程結束：約 '+km(moved)+'，'+Math.max(1,Math.round((Date.now()-started)/60000))+' 分鐘';stat('');
+}
+$('end').onclick=finish;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navId!==null)awake()});
+{const h=new Date().getHours();$('hi').textContent=h<11?'早安':h<18?'午安':'晚安';$('date').textContent=new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'});}
+tab('backup').lastChild.textContent='我的';
+var IC={nav:'M3 11l18-8-8 18-2-8z',cal:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',run:'M13 4a2 2 0 100 .1M7 21l3-6 3 3v4M9 9l4-2 3 4 3 1M10 15l2-7',wallet:'M3 6h16v13H3zM16 11h5v4h-5z',cloud:'M7 18a4 4 0 010-8 5 5 0 0110-1 4.5 4.5 0 010 9z',grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',clock:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',calc:'M6 3h12v18H6zM9 7h6M9 12h.1M15 12h.1M9 16h.1M15 16h.1',doc:'M6 3h9l4 4v14H6zM9 11h7M9 15h7',qr:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2',heart:'M12 20S4 15 4 9a4 4 0 018-2 4 4 0 018 2c0 6-8 11-8 11z',lock:'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3',sun:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',rain:'M7 15a4 4 0 010-8 5 5 0 0110-1 4.5 4.5 0 010 9zM8 18l-1 3M12 18l-1 3M16 18l-1 3'};
+function ic(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[n]+'"/></svg>'}
+function weekKm(){const t=Date.parse(day());return Array.from({length:7},(_,i)=>{const d=iso(t-(6-i)*DAY);return (data.g||[]).filter(x=>x.date===d).reduce((n,x)=>n+x.km,0)})}
+function sub(k){const m=day().slice(0,7);return k==='navi'?'出發吧':k==='cal'?data.e.filter(x=>x.date===day()).length+' 項':k==='sport'?'7 天 '+weekKm().reduce((a,b)=>a+b,0).toFixed(1)+' km':k==='money'?'本月 '+data.m.filter(x=>x.sign<0&&x.date.startsWith(m)).reduce((n,x)=>n+x.amt,0).toLocaleString():k==='sky'?'未來一週':'全部工具'}
+function polish(){
+  drawMain();const w=weekKm(),top=Math.max(...w,1),b=el('b',w.reduce((a,c)=>a+c,0).toFixed(1)),bars=el('div',null,'bars');w.forEach(v=>{const i=el('i');i.style.height=v/top*100+'%';bars.append(i)});$('sport').replaceChildren(el('small','最近 7 天（GPS 與匯入紀錄）'),b,' km',bars);
+  const m=day().slice(0,7),sum={};data.m.filter(x=>x.sign<0&&x.date.startsWith(m)).forEach(x=>sum[x.cat]=(sum[x.cat]||0)+x.amt);
+  const total=Object.values(sum).reduce((a,c)=>a+c,0),col=['#8b5cf6','#38bdf8','#22c55e','#f59e0b','#ef4444','#ec4899','#94a3b8'];let at=0;
+  $('donut').hidden=!total;$('donut').style.background='conic-gradient('+Object.values(sum).sort((a,c)=>c-a).map((v,i)=>col[i%7]+' '+at/total*360+'deg '+(at+=v)/total*360+'deg').join(',')+')';
+  [...$('chart').querySelectorAll('i')].forEach((i,n)=>i.style.background=col[n%7]);
+}
+$('chart').before(Object.assign(el('div'),{id:'donut'}));
+const wxIcon=()=>{const t=$('wx').textContent;$('live').querySelector(':scope>svg')?.remove();$('live').insertAdjacentHTML('afterbegin',ic(/雨|雷/.test(t)?'rain':/晴/.test(t)?'sun':'cloud'))};
+new MutationObserver(wxIcon).observe($('wx'),{childList:true,characterData:true,subtree:true});wxIcon();
+document.querySelectorAll('.menu div button').forEach(b=>{const t=b.textContent.replace(/^[^\u4e00-\u9fffA-Z]+/,''),k=/天氣/.test(t)?'cloud':/交通|生活/.test(t)?'nav':/行事|作業/.test(t)?'cal':/鐘|錶|時區/.test(t)?'clock':/計算|換算/.test(t)?'calc':/QR/.test(t)?'qr':/健康|經期|習慣/.test(t)?'heart':/密碼/.test(t)?'lock':/運動|騎乘/.test(t)?'run':'doc';b.textContent=t;const sp=el('span');sp.innerHTML=ic(k);b.prepend(sp)});
+document.querySelectorAll('.links a').forEach(a=>a.textContent=a.textContent.replace(/^[^\u4e00-\u9fffA-Z]+/,''));
+document.querySelector('.links').after($('fx'));
+$('wipe').onclick=()=>{const b=$('wipe');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次，永久清除';setTimeout(()=>{delete b.dataset.sure;b.textContent='清除全部資料'},4000);return}try{['pocket-v1','cams','camdate','budget','hide','order','area','theme','range','backed','city','live-wx','live-fx'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+const bell=el('button','通知');bell.id='bell';bell.type='button';bell.onclick=()=>$('today').scrollIntoView({behavior:'smooth'});$('gear').textContent='設定';$('gear').after(bell);bell.style.display='none';
+const summary=el('button');summary.id='summary';summary.type='button';summary.onclick=()=>$('today').scrollIntoView({behavior:'smooth'});$('main4').after(summary);
+function drawSummary(){const d=day(),n=data.t.filter(x=>!x.done&&x.due&&x.due<=d).length+data.e.filter(x=>x.date===d).length+data.h.filter(x=>!x.days.includes(d)).length;summary.replaceChildren('今日摘要　›',el('small',n?'還有 '+n+' 件事，繼續加油！':'今天的事都完成了'))}
+$('ask').querySelector('button').textContent='→';$('askq').placeholder='問我任何事…';
+$('live').addEventListener('click',e=>{if(!e.target.closest('select,a'))$('live').classList.toggle('open')});
+{const h=new Date().getHours();$('hi').textContent=(h<11?'早安':h<18?'午安':'晚安')+' 👋';$('date').textContent+='・今天也要加油！'}
+bell.innerHTML='<svg class="ic" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 1H4zM10 21h4"/></svg>';bell.setAttribute('aria-label','今天的事項');
+const chat=el('div');chat.id='chat';$('ask2').before(chat);
+$('ask2').onsubmit=e=>{e.preventDefault();const t=$('askq2').value.trim();if(!t)return;$('askq2').value='';command(t);chat.append(el('div',t,'bub me'),el('div',/^(導航|去)/.test(t)?'已打開導航並搜尋':$('toast').firstChild.textContent,'bub'))};
+const dev=[];
+function info(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const rows=[['網路',navigator.onLine?(navigator.connection?.effectiveType||'已連線'):'離線'],['電量',dev.battery||'瀏覽器不提供'],['畫面',screen.width+'×'+screen.height+' @'+devicePixelRatio+'x'],['畫面更新率',dev.fps?dev.fps+' FPS':'量測中'],['CPU 核心（回報值）',navigator.hardwareConcurrency||'不提供'],['網站儲存用量',dev.store||'不提供'],['語言',navigator.language],['時區',Intl.DateTimeFormat().resolvedOptions().timeZone],['開啟方式',st?'主畫面 App':'瀏覽器'],['系統',/iPhone OS ([\d_]+)/.exec(navigator.userAgent)?.[1].replace(/_/g,'.')||navigator.platform]];
+  $('dev').replaceChildren(...rows.map(([k,v])=>{const d=el('div');d.append(el('small',k),el('b',v));return d}))}
+navigator.storage?.estimate?.().then(e=>dev.store=(e.usage/1048576).toFixed(1)+' MB').catch(()=>{});
+navigator.getBattery?.().then(b=>setInterval(()=>dev.battery=Math.round(b.level*100)+'%'+(b.charging?'・充電中':''),2000));
+let frames=0,mark0=performance.now();(function f(t){frames++;if(t-mark0>1000){dev.fps=Math.round(frames*1000/(t-mark0));frames=0;mark0=t;if($('dev').offsetParent)info()}requestAnimationFrame(f)})(mark0);info();
+$('ping').onclick=async()=>{const t=performance.now();try{await fetch(location.pathname+'?ping='+Date.now(),{cache:'no-store',method:'HEAD'});$('devr').textContent=navigator.onLine?'到本網站約 '+Math.round(performance.now()-t)+' 毫秒':'目前離線'}catch(e){$('devr').textContent='無法連線'}};
+$('bench').onclick=()=>{const t=performance.now();let x=0;for(let i=0;i<3e7;i++)x=(x+i*7)%1000003;$('devr').textContent='運算耗時 '+Math.round(performance.now()-t)+' 毫秒（越少越快，僅供自己前後比較）'};
+$('motion').onclick=async()=>{try{if(window.DeviceMotionEvent?.requestPermission&&await DeviceMotionEvent.requestPermission()!=='granted')throw 0;$('devr').textContent='等待感測資料';addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(a&&a.x!==null)$('devr').textContent='加速度 X '+a.x.toFixed(1)+'　Y '+a.y.toFixed(1)+'　Z '+a.z.toFixed(1)})}catch(e){$('devr').textContent='無法使用動作感測'}};
+IC.home='M3 11l9-8 9 8v10h-6v-6H9v6H3z';IC.user='M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-5 4-7 8-7s8 2 8 7';IC.nav='M3 11l18-8-8 18-2-8z';IC.cal='M5 4h14a2 2 0 012 2v13a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM7 11v2h2v-2zM11 11v2h2v-2zM15 11v2h2v-2zM7 15v2h2v-2zM11 15v2h2v-2z';IC.wallet='M4 5h13v3h3v11H4zM15 12v3h3v-3z';
+document.querySelector('nav [data-v=todo] svg').outerHTML=ic('home');document.querySelector('nav [data-v=backup] svg').outerHTML=ic('user');
+// 名字與天氣卡
+const hour=new Date().getHours(),greet=()=>{const n=read('uname');$('hi').textContent=(hour<11?'早安':hour<18?'午安':'晚安')+(n?'，'+n:'')+' 👋'};$('uname').value=read('uname')||'';$('uname').onchange=()=>{write('uname',$('uname').value.trim());greet()};greet();$('date').textContent='今天也要加油！';
+const wxc=el('div');wxc.id='wxc';$('live').prepend(wxc);
+const card=()=>{const [a='',b='']=$('wx').textContent.split('\n'),[t,k]=a.split('  '),[area,rain]=b.split('・');const icon=el('span'),mid=el('div'),right=el('div',null,'r');icon.innerHTML=ic(/雨/.test(a)?'rain':/晴/.test(a)?'sun':'cloud');
+  if(k){mid.append(el('b',t),k);right.append(el('div',area),el('div',(rain||'').replace('降雨','降雨機率')))}else mid.append($('wx').textContent);wxc.replaceChildren(icon,mid,right)};
+new MutationObserver(card).observe($('wx'),{childList:true,characterData:true,subtree:true});card();
+const oldSummary=drawSummary;drawSummary=()=>{oldSummary();const t=el('span');t.append('今日摘要',summary.querySelector('small'));summary.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 12h4v8H4zM10 5h4v15h-4zM16 9h4v11h-4z"/></svg>';summary.append(t,'›')};
+// 記帳
+const mc=el('div',null,'card'),lg=el('div',null,'card');lg.id='legend';const addm=el('button','新增記帳 ⊕','go wide');addm.type='button';addm.onclick=()=>{$('ma').focus();$('fm').scrollIntoView({block:'center'})};
+$('sum').before(mc,lg,addm);$('money').querySelector('h1').textContent='記帳管理';
+function drawMoney(){const now=day().slice(0,7),d=new Date(now+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()-1);const prev=d.toISOString().slice(0,7),of=m=>data.m.filter(x=>x.sign<0&&x.date.startsWith(m)),tot=a=>a.reduce((n,x)=>n+x.amt,0),cur=tot(of(now)),old=tot(of(prev));
+  mc.replaceChildren(el('small','本月支出'),el('div','$'+cur.toLocaleString(),'amt'),el('small',old?(cur>=old?'↑ ':'↓ ')+Math.abs(Math.round((cur-old)/old*100))+'% 較上月':'上月沒有資料可比較'));
+  const by={};of(now).forEach(x=>by[x.cat]=(by[x.cat]||0)+x.amt);const col=['#8b5cf6','#38bdf8','#22c55e','#f59e0b','#ef4444','#ec4899','#94a3b8'],list=el('div');
+  Object.entries(by).sort((a,b)=>b[1]-a[1]).forEach(([k,v],i)=>{const r=el('p'),dot=el('i');dot.style.background=col[i%7];r.append(dot,k,el('span',Math.round(v/cur*100)+'%'));list.append(r)});
+  lg.hidden=!cur;lg.replaceChildren($('donut'),list)}
+// 運動
+let span=7;
+function drawSport(){const t=Date.parse(day()),n=span===7?7:span===30?30:365,from=iso(t-(n-1)*DAY),rides=data.g.filter(x=>x.date>=from),buckets=n===365?12:n,vals=Array(buckets).fill(0);
+  rides.forEach(x=>{const age=Math.round((t-Date.parse(x.date))/DAY);vals[buckets-1-Math.min(buckets-1,Math.floor(age/(n/buckets)))]+=x.km});
+  const top=Math.max(...vals,1),pts=vals.map((v,i)=>(i*300/(buckets-1)).toFixed(0)+','+(90-v/top*75).toFixed(0)).join(' '),km=rides.reduce((a,x)=>a+x.km,0),timed=rides.filter(x=>x.sec),sec=timed.reduce((a,x)=>a+x.sec,0),tk=timed.reduce((a,x)=>a+x.km,0);
+  const last=data.g[data.g.length-1];let track='';if(last){const la=last.pts.map(p=>p[0]),lo=last.pts.map(p=>p[1]),a=Math.min(...la),b=Math.min(...lo),k=Math.max(Math.max(...la)-a,(Math.max(...lo)-b)*.35,1e-5);track='<polyline fill="none" stroke="#38bdf8" stroke-width="4" points="'+last.pts.map(p=>(15+(p[1]-b)/k*.35*270).toFixed(1)+','+(95-(p[0]-a)/k*80).toFixed(1)).join(' ')+'"/>'}
+  $('sport').innerHTML='<div class="tabs">'+[[7,'本週'],[30,'本月'],[365,'全年']].map(([v,l])=>'<button type="button" data-s="'+v+'" aria-pressed="'+(v===span)+'">'+l+'</button>').join('')+'</div><p><b>'+km.toFixed(1)+'</b> km</p><svg class="g" viewBox="0 0 300 100" preserveAspectRatio="none"><polygon fill="#7c4dff55" points="0,100 '+pts+' 300,100"/><polyline fill="none" stroke="#a78bfa" stroke-width="3" points="'+pts+'"/></svg><div class="stats"><div><b>'+new Date(sec*1000).toISOString().slice(11,19)+'</b>時間</div><div><b>—</b>爬升（未記錄）</div><div><b>'+(sec?(tk/sec*3600).toFixed(1):'—')+'</b>均速</div></div><svg id="track" viewBox="0 0 300 110">'+(track||'<text x="150" y="60" text-anchor="middle" fill="#cbd5e1">記錄第一趟後顯示軌跡</text>')+'</svg>';
+  $('sport').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{span=+b.dataset.s;drawSport()})}
+$('sport').className='card';$('sport').previousElementSibling.textContent='運動紀錄';
+// 行事曆
+{const p=$('cal').parentNode;p.append($('le'),$('fe'));const plus=el('button','+');plus.id='plus';plus.type='button';plus.setAttribute('aria-label','新增事件');plus.onclick=()=>{$('et').focus();$('fe').scrollIntoView({block:'center'})};p.append(plus);
+$('cal').onclick=e=>{const d=+e.target.textContent;if(!d||e.target.tagName!=='SPAN')return;$('ed').value=view.getFullYear()+'-'+String(view.getMonth()+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');plus.onclick()}}
+// 工具箱
+{const menu=$('tools').querySelector('.menu'),grid=el('div');grid.id='quickt';menu.querySelector('h1').textContent='工具箱';
+[['calc','計算機','計算機'],['qr','QR 掃描','QR Code'],['doc','單位換算','單位換算'],['lock','密碼產生器','密碼與抽籤'],['clock','番茄鐘','番茄鐘'],['clock','世界時鐘','世界時鐘']].forEach(([i,label,name])=>{const b=el('button',label);b.type='button';b.insertAdjacentHTML('afterbegin',ic(i));b.onclick=()=>[...menu.querySelectorAll('div button')].find(x=>x!==b&&x.textContent===name).click();grid.append(b)});
+const more=el('button','更多工具 →');more.id='more';more.type='button';more.onclick=()=>more.textContent=menu.classList.toggle('all')?'收合':'更多工具 →';menu.querySelector('h1').after(grid,more);
+window.openAll=()=>menu.classList.add('all')}
+// AI 回覆可複製
+new MutationObserver(()=>chat.querySelectorAll('.bub:not(.me)').forEach(d=>{if(d.querySelector('button'))return;const text=d.textContent,b=el('button','複製');b.onclick=()=>navigator.clipboard?.writeText(text).then(()=>toast('已複製'));d.append(b)})).observe(chat,{childList:true});
+$('ai').querySelector('h1').textContent='AI 助理';$('mic').textContent='🎤';$('askq2').placeholder='輸入訊息…';
+function extra(){drawMoney();drawSport()}
+draw();polish();drawSummary();extra();
 </script>
 </body>
 </html>
