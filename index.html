@@ -716,7 +716,7 @@ new MutationObserver(wxIcon).observe($('wx'),{childList:true,characterData:true,
 document.querySelectorAll('.menu div button').forEach(b=>{const t=b.textContent.replace(/^[^\u4e00-\u9fffA-Z]+/,''),k=/天氣/.test(t)?'cloud':/交通|生活/.test(t)?'nav':/行事|作業/.test(t)?'cal':/鐘|錶|時區/.test(t)?'clock':/計算|換算/.test(t)?'calc':/QR/.test(t)?'qr':/健康|經期|習慣/.test(t)?'heart':/密碼/.test(t)?'lock':/運動|騎乘/.test(t)?'run':'doc';b.textContent=t;const sp=el('span');sp.innerHTML=ic(k);b.prepend(sp)});
 document.querySelectorAll('.links a').forEach(a=>a.textContent=a.textContent.replace(/^[^\u4e00-\u9fffA-Z]+/,''));
 document.querySelector('.links').after($('fx'));
-$('wipe').onclick=()=>{const b=$('wipe');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次，永久清除';setTimeout(()=>{delete b.dataset.sure;b.textContent='清除全部資料'},4000);return}try{['pocket-v1','cams','camdate','budget','hide','order','area','theme','range','backed','city','live-wx','live-fx','nx-bar','nx-fav','nx-rec'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+$('wipe').onclick=()=>{const b=$('wipe');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次，永久清除';setTimeout(()=>{delete b.dataset.sure;b.textContent='清除全部資料'},4000);return}try{['pocket-v1','cams','camdate','budget','hide','order','area','theme','range','backed','city','live-wx','live-fx','nx-bar','nx-fav','nx-rec','nx-gem','nx-k1','nx-k2','nx-users','nx-cur','nx-lang',...Object.keys(localStorage).filter(k=>k.startsWith('nx-data-'))].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 const bell=el('button','通知');bell.id='bell';bell.type='button';bell.onclick=()=>$('today').scrollIntoView({behavior:'smooth'});$('gear').textContent='設定';$('gear').after(bell);bell.style.display='none';
 const summary=el('button');summary.id='summary';summary.type='button';summary.onclick=()=>$('today').scrollIntoView({behavior:'smooth'});$('main4').after(summary);
 function drawSummary(){const d=day(),n=data.t.filter(x=>!x.done&&x.due&&x.due<=d).length+data.e.filter(x=>x.date===d).length+data.h.filter(x=>!x.days.includes(d)).length;summary.replaceChildren('今日摘要　›',el('small',n?'還有 '+n+' 件事，繼續加油！':'今天的事都完成了'))}
@@ -1124,6 +1124,42 @@ new MutationObserver(()=>{const h=[...list.children].find(n=>n.tagName==='H2'&&n
  panel('學習與專注','單字、作業與番茄鐘','#f59e0b',take(['單字','作業','番茄']));
  panel('更多工具','天氣、交通與其他','#94a3b8',rest);g.remove();
 }).observe(list,{childList:true});
+})();
+</script>
+<script>
+(()=>{
+const ai=$('ai'),form=$('ask2'),chat=$('chat'),CMD=/^(導航到|導航|去\s|記帳|待辦|筆記)/;
+ai.querySelector('h1').textContent='AI 助理';
+const note=ai.querySelector(':scope>p');note.textContent='使用 Google Gemini。你在這裡輸入的內容會送給 Google，免費方案的內容可能被用來改進服務，請不要輸入密碼、證件或私人資料。回答可能有錯。';
+const box=el('details');box.innerHTML='<summary>AI 金鑰設定</summary><p><small>到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> 申請（須年滿 18 歲），不要啟用付費。金鑰只存在這支手機，不要傳給別人。</small></p><input id="gk" type="password" placeholder="貼上 API 金鑰" style="width:100%"><button type="button" id="gs" class="go">儲存金鑰</button><button type="button" id="gd">刪除金鑰</button><button type="button" id="gn">清除對話</button>';
+note.after(box);
+const key=()=>{try{return localStorage.getItem('nx-gem')||''}catch(e){return ''}};
+box.open=!key();
+$('gs').onclick=()=>{const v=$('gk').value.trim();if(!v)return;try{localStorage.setItem('nx-gem',v);$('gk').value='';box.open=false;toast('金鑰已儲存')}catch(e){toast('無法儲存')}};
+$('gd').onclick=()=>{try{localStorage.removeItem('nx-gem')}catch(e){}toast('金鑰已刪除')};
+let history=[],busy=false;
+$('gn').onclick=()=>{history=[];chat.replaceChildren()};
+const bubble=(text,me)=>{const d=el('div',text,me?'bub me':'bub');chat.append(d);return d};
+async function ask(t){
+  if(busy){toast('上一個問題還在回答中');return false}
+  if(CMD.test(t)){command(t);bubble(t,1);bubble(/^(導航|去)/.test(t)?'已打開導航並搜尋':$('toast').firstChild.textContent);return true}
+  if(!key()){box.open=true;toast('請先設定 AI 金鑰');return false}
+  busy=true;bubble(t,1);const out=bubble('思考中…');
+  const contents=[...history.slice(-10),{role:'user',parts:[{text:t}]}];
+  try{let r;for(const m of ['gemini-3.8-flash','gemini-3.5-flash-lite']){
+      const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),30000);
+      try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',signal:stop.signal,headers:{'content-type':'application/json','x-goog-api-key':key()},body:JSON.stringify({systemInstruction:{parts:[{text:'你是 NEXORA 的助理，用繁體中文簡潔回答。你無法操作 App 或讀取使用者資料，也沒有即時資訊；不確定就直說。今天是 '+day()+'。'}]},contents})})}finally{clearTimeout(timer)}
+      if(![404,429,500,503].includes(r.status))break}
+    if(!r.ok)throw r.status;
+    const text=((await r.json()).candidates?.[0]?.content?.parts||[]).map(p=>p.thought?'':p.text||'').join('').trim();
+    if(!text)throw 0;
+    out.textContent=text;history=[...contents,{role:'model',parts:[{text}]}];
+    const c=el('button','複製');c.onclick=()=>navigator.clipboard?.writeText(text).then(()=>toast('已複製'));out.append(c);
+  }catch(e){out.textContent=e===400||e===403?'金鑰無效或沒有權限，請到上面重新設定。':e===429?'免費次數暫時用完了，請稍後再試。':'暫時連不上 AI，請確認網路後再試。'}
+  busy=false;out.scrollIntoView({block:'nearest'});return true;
+}
+form.onsubmit=async e=>{e.preventDefault();const i=$('askq2'),t=i.value.trim();if(!t)return;i.value='';if(await ask(t)===false)i.value=t};
+$('ask').onsubmit=e=>{e.preventDefault();const i=$('askq'),t=i.value.trim();if(!t)return;i.value='';if(CMD.test(t))return command(t);openTab('ai');ask(t)};
 })();
 </script>
 </body>
