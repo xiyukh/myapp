@@ -716,7 +716,7 @@ new MutationObserver(wxIcon).observe($('wx'),{childList:true,characterData:true,
 document.querySelectorAll('.menu div button').forEach(b=>{const t=b.textContent.replace(/^[^\u4e00-\u9fffA-Z]+/,''),k=/天氣/.test(t)?'cloud':/交通|生活/.test(t)?'nav':/行事|作業/.test(t)?'cal':/鐘|錶|時區/.test(t)?'clock':/計算|換算/.test(t)?'calc':/QR/.test(t)?'qr':/健康|經期|習慣/.test(t)?'heart':/密碼/.test(t)?'lock':/運動|騎乘/.test(t)?'run':'doc';b.textContent=t;const sp=el('span');sp.innerHTML=ic(k);b.prepend(sp)});
 document.querySelectorAll('.links a').forEach(a=>a.textContent=a.textContent.replace(/^[^\u4e00-\u9fffA-Z]+/,''));
 document.querySelector('.links').after($('fx'));
-$('wipe').onclick=()=>{const b=$('wipe');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次，永久清除';setTimeout(()=>{delete b.dataset.sure;b.textContent='清除全部資料'},4000);return}try{['pocket-v1','cams','camdate','budget','hide','order','area','theme','range','backed','city','live-wx','live-fx','nx-bar','nx-fav','nx-rec','nx-gem','nx-k1','nx-k2','nx-users','nx-cur','nx-lang',...Object.keys(localStorage).filter(k=>k.startsWith('nx-data-'))].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+$('wipe').onclick=()=>{const b=$('wipe');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次，永久清除';setTimeout(()=>{delete b.dataset.sure;b.textContent='清除全部資料'},4000);return}try{['pocket-v1','cams','camdate','budget','hide','order','area','theme','range','backed','city','live-wx','live-fx','nx-bar','nx-fav','nx-rec','nx-places','nx-tfav','nx-gem','nx-k1','nx-k2','nx-users','nx-cur','nx-lang',...Object.keys(localStorage).filter(k=>k.startsWith('nx-data-'))].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 const bell=el('button','通知');bell.id='bell';bell.type='button';bell.onclick=()=>$('today').scrollIntoView({behavior:'smooth'});$('gear').textContent='設定';$('gear').after(bell);bell.style.display='none';
 const summary=el('button');summary.id='summary';summary.type='button';summary.onclick=()=>$('today').scrollIntoView({behavior:'smooth'});$('main4').after(summary);
 function drawSummary(){const d=day(),n=data.t.filter(x=>!x.done&&x.due&&x.due<=d).length+data.e.filter(x=>x.date===d).length+data.h.filter(x=>!x.days.includes(d)).length;summary.replaceChildren('今日摘要　›',el('small',n?'還有 '+n+' 件事，繼續加油！':'今天的事都完成了'))}
@@ -1009,7 +1009,7 @@ paint.push(home);home();
 </script>
 <script>
 // 完整備份：資料加上設定、收藏與快捷功能
-{const $=i=>document.getElementById(i),K=['area','backed','budget','camdate','hide','order','range','theme','uname','nx-bar','nx-fav','nx-rec','nx-lang'],old=$('im').onclick;
+{const $=i=>document.getElementById(i),K=['area','backed','budget','camdate','hide','order','range','theme','uname','nx-bar','nx-fav','nx-rec','nx-places','nx-tfav','nx-lang'],old=$('im').onclick;
 $('ex').onclick=()=>{const x={};K.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)x[k]=v});$('bk').value=JSON.stringify({nx:2,data,x});$('bk').select()};
 $('im').onclick=()=>{let o;try{o=JSON.parse($('bk').value)}catch(e){return old()}
 if(o?.nx!==2)return old();const d=o.data;if(!d||!valid(d)||!d.m.every(r=>typeof r.date==='string'&&typeof r.amt==='number'))return old();
@@ -1160,6 +1160,85 @@ async function ask(t){
 }
 form.onsubmit=async e=>{e.preventDefault();const i=$('askq2'),t=i.value.trim();if(!t)return;i.value='';if(await ask(t)===false)i.value=t};
 $('ask').onsubmit=e=>{e.preventDefault();const i=$('askq'),t=i.value.trim();if(!t)return;i.value='';if(CMD.test(t))return command(t);openTab('ai');ask(t)};
+})();
+</script>
+<style>
+#navi{overflow:hidden}#map.rot .leaflet-control-container{display:none}#map.rot{transform-origin:50% 50%;transition:transform .3s}
+#hu{position:absolute;z-index:500;right:16px;top:calc(196px + env(safe-area-inset-top,0px));width:auto;min-height:44px;border-radius:22px;padding:0 14px;background:#111427;color:#fff;border:0}#hu[hidden]{display:none}
+#cr{position:absolute;z-index:450;left:8px;top:45%;font-size:10px;background:#fffc;color:#222;padding:1px 4px;border-radius:4px}#cr[hidden]{display:none}
+</style>
+<script>
+(()=>{const g=id=>document.getElementById(id),navi=g('navi'),el_=g('map');
+// 車頭朝上
+let deg=0,shown=0,prev=null,up=true,on=false;
+const btn=document.createElement('button');btn.id='hu';btn.type='button';btn.hidden=true;const cr=document.createElement('div');cr.id='cr';cr.textContent='© OpenStreetMap';cr.hidden=true;navi.append(btn,cr);
+function apply(){const want=up&&document.body.classList.contains('driving');btn.hidden=!document.body.classList.contains('driving');btn.textContent=up?'車頭朝上':'北方朝上';
+ if(want!==on&&map){on=want;cr.hidden=!on;el_.classList.toggle('rot',on);
+  if(on){const w=navi.clientWidth,h=navi.clientHeight,d=Math.ceil(Math.hypot(w,h));Object.assign(el_.style,{width:d+'px',height:d+'px',left:(w-d)/2+'px',top:(h-d)/2+'px',right:'auto',bottom:'auto'});map.dragging.disable()}
+  else{el_.removeAttribute('style');shown=0;map.dragging.enable()}
+  map.invalidateSize({animate:false});if(pos)map.setView(pos,map.getZoom(),{animate:false})}
+ if(on){shown+=((deg-shown)%360+540)%360-180;el_.style.transform='rotate('+(-shown)+'deg)'}}
+btn.onclick=()=>{up=!up;apply()};
+new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class']});
+const mark0=window.mark;
+window.mark=p=>{const c=p.coords,now=[c.latitude,c.longitude];
+ if(Number.isFinite(c.heading)&&c.speed>1){deg=c.heading;prev=now}
+ else if(!prev)prev=now;
+ else if(meters(...prev,...now)>8){const r=Math.PI/180,y=Math.sin((now[1]-prev[1])*r)*Math.cos(now[0]*r),x=Math.cos(prev[0]*r)*Math.sin(now[0]*r)-Math.sin(prev[0]*r)*Math.cos(now[0]*r)*Math.cos((now[1]-prev[1])*r);deg=(Math.atan2(y,x)/r+360)%360;prev=now}
+ mark0({coords:{latitude:c.latitude,longitude:c.longitude,heading:deg}});apply()};
+// 長按地圖選目的地
+const init0=window.initMap;window.initMap=()=>{const ok=init0();if(map&&!map._nx){map._nx=1;map.on('contextmenu',e=>{if(!document.body.classList.contains('driving'))choose([e.latlng.lat,e.latlng.lng])})}return ok};
+// 地址搜尋：整理格式，找不到門牌時退到巷弄或路段
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function tries(q){const s=q.normalize('NFKC').replace(/\s+/g,'').replace(/^\d{3,6}/,'').replace(/^(台灣|臺灣)/,'').replace(/台(?=[北中南東灣])/g,'臺').replace(/(\d+)-(\d+)號/,'$1之$2號').replace(/(號)(之\d+)?.*$/,'$1$2');
+ const m=s.match(/^(..[縣市])?(.{1,3}?(?:區|鄉|鎮|市(?!民)))?(?:.{1,4}里)?(?:\d+鄰)?(.*?(?:大道|路|街)(?:[一二三四五六七八九十\d]+段)?)(\d+巷)?(\d+弄)?(\d+(?:之\d+)?號)?/);
+ const out=[[s,false]];if(m){const [,city='',area='',road,lane='',alley='',no='']=m,tail=[area,city].filter(Boolean).join(', '),j=a=>[a,tail].filter(Boolean).join(', ');
+  if(no)out.push([j(no+' '+road+lane+alley),false]);if(lane)out.push([j(road+lane),true]);out.push([j(road),true])}
+ return out.filter((x,i)=>out.findIndex(y=>y[0]===x[0])===i)}
+let seq=0;g('dest').onsubmit=async e=>{e.preventDefault();const q=g('dq').value.trim();if(!q||!initMap())return;const n=++seq;
+ const c=q.match(/^(-?\d+(?:\.\d+)?)\s*[,，]\s*(-?\d+(?:\.\d+)?)$/);if(c)return choose([+c[1],+c[2]]);
+ stat('搜尋中');g('res').replaceChildren();
+ try{let list=[],rough=false;for(const [i,[text,r]] of tries(q).entries()){if(i)await wait(1100);if(n!==seq)return;
+   list=await get('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=tw&accept-language=zh-TW&q='+encodeURIComponent(text));rough=r;if(list.length)break}
+  if(n!==seq)return;
+  stat(!list.length?'找不到。可長按地圖直接選目的地，或貼上座標':rough?'找不到這個門牌，以下只是附近巷弄或路段':'請選擇目的地');
+  const items=list.map(r=>{const li=el('li');li.append(el('div',r.display_name));li.onclick=()=>choose([+r.lat,+r.lon]);return li});
+  if(rough||!list.length){const li=el('li'),a=el('a','在 Google 地圖查這個地址（外部）');a.target='_blank';a.rel='noopener';a.href='https://www.google.com/maps/search/'+encodeURIComponent(q);li.append(a);items.push(li)}
+  g('res').replaceChildren(...items)}catch(x){stat('搜尋服務暫時無法使用。')}};
+window.nxTries=tries;
+})();
+</script>
+<style>
+#old #greet,#old #main4,#old #tiles{display:none!important}
+#plc{display:flex;gap:6px;overflow-x:auto;margin-top:8px}#plc button,#fav button{flex:none;width:auto;min-height:44px;margin:0;border-radius:22px;padding:0 14px;background:#111427;color:#fff;border:0}body.driving #plc{display:none}
+#fav{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.over{color:#ef4444!important}
+</style>
+<script>
+(()=>{const g=id=>document.getElementById(id),mk=(t,x,p)=>{const e=document.createElement(t);if(x)e.textContent=x;if(p)p.append(e);return e};
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('無法儲存')}};
+// 超速提醒
+let warned=0;const mark1=window.mark;window.mark=p=>{mark1(p);const c=p.coords,kmh=c.speed>0?c.speed*3.6:0,l=g('lim'),lim=l&&!l.hidden?parseInt(l.textContent,10):0,over=document.body.classList.contains('driving')&&lim>0&&c.accuracy<=50&&kmh>lim+3;
+ g('spd2').classList.toggle('over',over);if(over&&Date.now()-warned>20000){warned=Date.now();if(voice&&window.speechSynthesis){const u=new SpeechSynthesisUtterance('您已超速，速限'+lim);u.lang='zh-TW';speechSynthesis.speak(u)}navigator.vibrate?.(300)}};
+// 常用地點與停車位置
+const bar=mk('div','',g('ntop'));bar.id='plc';let editing=false;
+const here=()=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(q=>ok([q.coords.latitude,q.coords.longitude]),no,{enableHighAccuracy:true,timeout:15000}));
+const places=()=>{const v=read('nx-places',{});bar.replaceChildren();
+ for(const n of ['家','學校','公司','停車']){const b=mk('button',(editing&&v[n]?'✕ ':v[n]?'➤ ':'＋ ')+n,bar);b.type='button';b.onclick=async()=>{
+  if(v[n]&&editing){delete v[n];write('nx-places',v);return places()}
+  if(v[n]){if(initMap())choose(v[n]);return}
+  if(!confirm('把目前位置存成「'+n+'」？'))return;try{v[n]=await here();write('nx-places',v);places()}catch(e){alert('定位失敗')}}}
+ const e=mk('button',editing?'完成':'編輯',bar);e.type='button';e.onclick=()=>{editing=!editing;places()}};places();
+// 常用公車站與車次
+const tp=g('tp'),fav=mk('div');fav.id='fav';g('tabs').after(fav);const F=['c','no','o','d'],field=id=>tp.querySelector('#'+id);
+const save=mk('button','☆ 把這次查詢存成常用',null);save.type='button';g('tm').before(save);
+const draw=()=>{fav.replaceChildren();read('nx-tfav',[]).forEach((x,i)=>{const b=mk('button',x.label,fav);b.onclick=async()=>{[...g('tabs').children].find(t=>t.textContent===x.tab).click();
+  for(let n=0;n<40&&field('o')&&!field('o').options.length;n++)await new Promise(r=>setTimeout(r,150));
+  for(const id in x.v)if(field(id))field(id).value=x.v[id];g('tq').click()};const r=mk('button','✕',fav);r.setAttribute('aria-label','刪除 '+x.label);r.onclick=()=>{const a=read('nx-tfav',[]);a.splice(i,1);write('nx-tfav',a);draw()}})};
+save.onclick=()=>{const v={};let label=g('tabs').querySelector('.on').textContent;const tab=label;F.forEach(id=>{const e=field(id);if(!e||!e.value)return;v[id]=e.value;label+=' '+(e.selectedOptions?e.selectedOptions[0].text:e.value)});
+ if(!Object.keys(v).length)return;const a=read('nx-tfav',[]);if(!a.some(x=>x.label===label))write('nx-tfav',[...a,{tab,label,v}].slice(-8));draw()};draw();
+// 隱私說明
+const d=mk('details','',g('backup'));d.className='card';mk('summary','隱私與資料說明',d);
+for(const t of ['帳號、待辦、記帳等資料存在這支手機的瀏覽器，不會上傳到 NEXORA 的伺服器。清除瀏覽器資料會一併刪除，請定期備份。','使用天氣、地址搜尋、路線和地圖時，位置或查詢內容會傳給對應服務（Open-Meteo、BigDataCloud、OpenStreetMap）。交通查詢會傳給交通部 TDX。','AI 助理的對話會傳給 Google。請不要輸入密碼、證件或私人資料。','本機帳號只用來分開資料，沒有加密，拿到手機的人仍可能看到內容。'])mk('p',t,d);
 })();
 </script>
 </body>
